@@ -68,7 +68,6 @@ renderChrome('edito-quiz');
 const DECK='edito-words';
 let mode='choice', unit='all', pool=[], q=null, right=0, total=0;
 const allUnits=[...new Set(EDITO_WORDS.map(w=>w.unit))].sort((a,b)=>a-b);
-const clean = s => (s||'').toLowerCase().normalize('NFC').replace(/[(),.;!?…/=]/g,' ').replace(/\s+/g,' ').trim();
 const speakClean = fr => speakFR(fr.replace(/\s*=.*$/,'').replace(/\([^)]*\)/g,''));
 
 function buildPool(){ pool = EDITO_WORDS.filter(w=>unit==='all'||w.unit===unit); }
@@ -100,7 +99,8 @@ function next(){
     document.getElementById('typeFb').textContent='';
   } else {
     tf.style.display='none'; opts.style.display='grid';
-    const wrong = shuffle(pool.filter(w=>w.ua!==q.ua)).slice(0,3);
+    const byUa = new Map(shuffle(pool.filter(w=>w.ua!==q.ua)).map(w=>[w.ua,w]));   // no two equal options
+    const wrong = [...byUa.values()].slice(0,3);
     const choices = shuffle([q,...wrong]);
     if(mode==='listen'){
       document.getElementById('qkind').textContent='на слух → українською';
@@ -135,8 +135,9 @@ function answer(btn, ok){
 }
 document.getElementById('typeForm').onsubmit=e=>{
   e.preventDefault();
-  const inp=document.getElementById('tinput'); const ok=clean(inp.value)===clean(q.fr) ||
-    clean(q.fr).split(' = ').some(v=>clean(inp.value)===clean(v));
+  const inp=document.getElementById('tinput'), typed=normAnswer(inp.value);
+  // another card with the same Ukrainian prompt is a correct answer too
+  const ok=EDITO_WORDS.some(w=>w.ua===q.ua && answerVariants(w.fr).includes(typed));
   inp.classList.add(ok?'ok':'no');
   document.getElementById('typeFb').innerHTML = ok ? '✓ правильно' : '✗ правильно: <b>'+q.fr+'</b>';
   grade(ok);

@@ -22,7 +22,7 @@ EDITO_VERBS.push(
 {unit:4,fr:"promouvoir",ua:"просувати",en:"to promote",de:"fördern",example:"L'OIF promeut la langue française.",
  conj:irrVerb("promouvoir",{aux:"avoir",pp:"promu",futStem:"promouvr",
    pres:["je promeus","tu promeus","il promeut","nous promouvons","vous promouvez","ils promeuvent"]})},
-{unit:4,fr:"s'expatrier",ua:"емігрувати",en:"to move abroad",de:"auswandern",example:"Elle s'expatrie au Canada.",conj:erVerb("expatrier")},
+{unit:4,fr:"s'expatrier",ua:"емігрувати",en:"to move abroad",de:"auswandern",example:"Elle s'expatrie au Canada.",conj:reflErVerb("expatrier")},
 // U5
 {unit:5,fr:"intervenir",ua:"втручатися, прибувати",en:"to intervene",de:"eingreifen",example:"La police est intervenue rapidement.",
  conj:irrVerb("intervenir",{aux:"être",pp:"intervenu",futStem:"interviendr",agree:true,
@@ -30,9 +30,6 @@ EDITO_VERBS.push(
 {unit:5,fr:"alerter",ua:"сповіщати, попереджати",en:"to alert",de:"alarmieren",example:"Un témoin a alerté les secours.",conj:erVerb("alerter")},
 {unit:5,fr:"endommager",ua:"пошкоджувати",en:"to damage",de:"beschädigen",example:"La tempête a endommagé le toit.",conj:erVerb("endommager")},
 {unit:5,fr:"verbaliser",ua:"штрафувати",en:"to fine",de:"ein Bußgeld verhängen",example:"L'agent verbalise les voitures mal garées.",conj:erVerb("verbaliser")},
-{unit:5,fr:"construire",ua:"будувати",en:"to build",de:"bauen",example:"On construit un nouveau quartier.",
- conj:irrVerb("construire",{aux:"avoir",pp:"construit",futStem:"construir",
-   pres:["je construis","tu construis","il construit","nous construisons","vous construisez","ils construisent"]})},
 // U6
 {unit:6,fr:"parcourir",ua:"долати, проїздити",en:"to travel, cover",de:"zurücklegen",example:"Nous avons parcouru 500 km.",
  conj:irrVerb("parcourir",{aux:"avoir",pp:"parcouru",futStem:"parcourr",
@@ -61,7 +58,7 @@ EDITO_VERBS.push(
 {unit:7,fr:"poursuivre",ua:"продовжувати",en:"to pursue, continue",de:"fortsetzen",example:"Elle poursuit ses études.",
  conj:irrVerb("poursuivre",{aux:"avoir",pp:"poursuivi",futStem:"poursuivr",
    pres:["je poursuis","tu poursuis","il poursuit","nous poursuivons","vous poursuivez","ils poursuivent"]})},
-{unit:7,fr:"réussir",ua:"досягати успіху, складати",en:"to succeed, pass",de:"gelingen, bestehen",example:"Il réussit son concours.",conj:irVerb("réussir")},
+{unit:7,fr:"réussir",ua:"досягати успіху, складати",en:"to succeed, pass",de:"Erfolg haben, bestehen",example:"Il réussit son concours.",conj:irVerb("réussir")},
 {unit:7,fr:"choisir",ua:"вибирати",en:"to choose",de:"wählen",example:"Je choisis une filière.",conj:irVerb("choisir")},
 {unit:7,fr:"mémoriser",ua:"запам'ятовувати",en:"to memorize",de:"sich einprägen",example:"On mémorise mieux en répétant.",conj:erVerb("mémoriser")},
 {unit:7,fr:"candidater",ua:"подавати заявку",en:"to apply",de:"sich bewerben",example:"Je candidate à ce master.",conj:erVerb("candidater")},
@@ -88,12 +85,12 @@ EDITO_VERBS.push(
 {unit:9,fr:"générer",ua:"породжувати, генерувати",en:"to generate",de:"erzeugen",example:"Le travail génère du stress.",
  conj:erVerb("générer",{
    pres:["je génère","tu génères","il génère","nous générons","vous générez","ils génèrent"]})},
-{unit:9,fr:"se déconnecter",ua:"відключатися",en:"to disconnect",de:"sich abschalten",example:"Le soir, je me déconnecte.",conj:erVerb("déconnecter")},
+{unit:9,fr:"se déconnecter",ua:"відключатися",en:"to disconnect",de:"abschalten",example:"Le soir, je me déconnecte.",conj:reflErVerb("déconnecter")},
 {unit:9,fr:"soutenir",ua:"підтримувати",en:"to support",de:"unterstützen",example:"Ils soutiennent leurs collègues.",
  conj:irrVerb("soutenir",{aux:"avoir",pp:"soutenu",futStem:"soutiendr",
    pres:["je soutiens","tu soutiens","il soutient","nous soutenons","vous soutenez","ils soutiennent"]})},
 // U10
-{unit:10,fr:"s'entraîner",ua:"тренуватися",en:"to train",de:"trainieren",example:"Les athlètes s'entraînent chaque jour.",conj:erVerb("entraîner")},
+{unit:10,fr:"s'entraîner",ua:"тренуватися",en:"to train",de:"trainieren",example:"Les athlètes s'entraînent chaque jour.",conj:reflErVerb("entraîner")},
 {unit:10,fr:"améliorer",ua:"покращувати",en:"to improve",de:"verbessern",example:"Il améliore ses performances.",conj:erVerb("améliorer")},
 {unit:10,fr:"développer",ua:"розвивати",en:"to develop",de:"entwickeln",example:"On développe de nouvelles technologies.",conj:erVerb("développer")},
 {unit:10,fr:"financer",ua:"фінансувати",en:"to fund",de:"finanzieren",example:"Les mécènes financent le projet.",conj:erVerb("financer")},
@@ -102,7 +99,7 @@ EDITO_VERBS.push(
 {unit:10,fr:"évoluer",ua:"розвиватися, змінюватися",en:"to evolve",de:"sich entwickeln",example:"Les usages évoluent vite.",conj:erVerb("évoluer")},
 // U11
 {unit:11,fr:"cacher",ua:"приховувати",en:"to hide",de:"verstecken",example:"Un filtre cache les défauts.",conj:erVerb("cacher")},
-{unit:11,fr:"s'exprimer",ua:"виражати себе",en:"to express oneself",de:"sich ausdrücken",example:"L'artiste s'exprime par la photo.",conj:erVerb("exprimer")},
+{unit:11,fr:"s'exprimer",ua:"виражати себе",en:"to express oneself",de:"sich ausdrücken",example:"L'artiste s'exprime par la photo.",conj:reflErVerb("exprimer")},
 {unit:11,fr:"expérimenter",ua:"експериментувати",en:"to experiment",de:"experimentieren",example:"Elle expérimente de nouvelles techniques.",conj:erVerb("expérimenter")},
 {unit:11,fr:"encourager",ua:"заохочувати",en:"to encourage",de:"ermutigen",example:"Il encourage les jeunes artistes.",conj:erVerb("encourager")},
 {unit:11,fr:"recommander",ua:"рекомендувати",en:"to recommend",de:"empfehlen",example:"Je te recommande ce livre.",conj:erVerb("recommander")},

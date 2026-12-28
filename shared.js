@@ -17,6 +17,12 @@ const PAGES = [
   {id:'edito-expr',   href:'edito-expressions.html',label:'Вирази',       ic:'X', tint:'mint',   sec:'Édito B1'},
   {id:'edito-grammar',href:'edito-grammar.html',    label:'Граматика',    ic:'G', tint:'lilac',  sec:'Édito B1'},
   {id:'edito-verbs',  href:'edito-verbs.html',      label:'Дієслова',     ic:'V', tint:'butter', sec:'Édito B1'},
+  {id:'edito-b2', href:'edito-b2.html', label:'Огляд', ic:'É', tint:'peach', sec:'Édito B2'},
+  {id:'edito-b2-words', href:'edito-b2-words.html', label:'Слова', ic:'W', tint:'blush', sec:'Édito B2'},
+  {id:'edito-b2-quiz', href:'edito-b2-quiz.html', label:'Квіз', ic:'Q', tint:'sky', sec:'Édito B2'},
+  {id:'edito-b2-expr', href:'edito-b2-expressions.html', label:'Вирази', ic:'X', tint:'mint', sec:'Édito B2'},
+  {id:'edito-b2-grammar', href:'edito-b2-grammar.html', label:'Граматика', ic:'G', tint:'lilac', sec:'Édito B2'},
+  {id:'edito-b2-verbs', href:'edito-b2-verbs.html', label:'Дієслова', ic:'V', tint:'butter', sec:'Édito B2'},
 ];
 
 function renderChrome(activeId){

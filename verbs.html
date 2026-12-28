@@ -73,10 +73,10 @@ function render(){
       </div>
       <h4>${tense} <span style="font-weight:400;color:var(--mute);margin-left:4px;letter-spacing:0;text-transform:none">· ${v.level}</span></h4>
       ${v.conj[tense].map((line,i)=>{
-        const parts = line.split(' ');
-        const pron = parts[0];
-        const rest = parts.slice(1).join(' ');
-        return `<div class="line"><span>${PRONOUNS[i]}</span><span>${rest}</span></div>`;
+        // "j'ai été" has no space after the pronoun
+        const [, own, rest] = line.match(/^(j'|\S+ )(.*)$/) || [null, '', line];
+        const pron = i===2 || i===5 ? PRONOUNS[i] : own;
+        return `<div class="line"><span>${pron}</span><span>${rest}</span></div>`;
       }).join('')}
       <div class="ex">«${v.example}»</div>
     </div>

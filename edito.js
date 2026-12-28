@@ -169,6 +169,29 @@ function erVerb(inf, o){
   });
 }
 
+// Reflexive regular -ER: "exprimer" → je m'exprime, je me suis exprimé(e), exprime-toi
+function reflErVerb(inf){
+  const base = erVerb(inf), pp = inf.slice(0,-2)+"é";
+  const SUB = ["je","tu","il","nous","vous","ils"], REF = ["me","te","se","nous","vous","se"];
+  const pair = (i, w) => `${SUB[i]} ` + (i!==3 && i!==4 && vowelStart(w) ? REF[i][0]+"'"+w : REF[i]+" "+w);
+  const bare = f => f.replace(/^(j'|je |tu |il |nous |vous |ils )/,"");
+  const simple = forms => forms.map((f,i)=>pair(i, bare(f)));
+  const comp = aux => aux.map((a,i)=>pair(i, a)+" "+pp+["(e)","(e)","","(e)s","(e)(s)","s"][i]);
+  return {
+    "présent": simple(base["présent"]),
+    "passé composé": comp(["suis","es","est","sommes","êtes","sont"]),
+    "imparfait": simple(base["imparfait"]),
+    "plus-que-parfait": comp(["étais","étais","était","étions","étiez","étaient"]),
+    "futur simple": simple(base["futur simple"]),
+    "futur proche": ["vais","vas","va","allons","allez","vont"].map((a,i)=>
+      `${SUB[i]} ${a} ${pair(i, inf).slice(SUB[i].length+1)}`),
+    "conditionnel présent": simple(base["conditionnel présent"]),
+    "subjonctif présent": base["subjonctif présent"].map((f,i)=>
+      (i===2||i===5 ? "qu'" : "que ")+pair(i, bare(f.replace(/^(que |qu')/,"")))),
+    "impératif": base["impératif"].map((f,i)=>f+["-toi","-nous","-vous"][i]),
+  };
+}
+
 // Regular -IR (finir-type, with -iss-)
 function irVerb(inf, o){
   o = o || {};

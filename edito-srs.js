@@ -70,3 +70,25 @@ const Streak = {
     return (s.last===this.today()||s.last===this.yesterday()) ? (s.streak||0) : 0; },
   todayCount(){ const s=this.load(); return s.last===this.today() ? (s.today||0) : 0; },
 };
+
+/* ---- quiz: which typed answers count as correct for a card ---- */
+const normAnswer = s => (s||'').toLowerCase().normalize('NFC').replace(/[’ʼ`]/g,"'")
+  .replace(/[(),.;:!?…/=«»]/g,' ').replace(/\s+/g,' ').trim();
+
+/* "l'enfance (f.)" → without the mark; "attachant(e)" → both genders;
+   "le neveu, la nièce" and "a = b" → either part; "le/la pote" → either article */
+function answerVariants(fr){
+  const base = fr.replace(/[’ʼ]/g,"'").replace(/\s*\((m|f|pl|inv)\.?(\s*(pl|\/\s*f)\.?)?\)/g,'');
+  const out = new Set([normAnswer(fr), normAnswer(base)]);
+  const parts = new Set([base]);
+  base.split(/\s+=\s+/).forEach(p => { parts.add(p); p.split(/\s*[,≠]\s*/).forEach(x => parts.add(x)); });
+  parts.forEach(p => {
+    const arts = /^(le\/la|un\/une) ?/.test(p) ? p.match(/^\S+/)[0].split('/').map(a => p.replace(/^\S+/, a)) : [p];
+    arts.forEach(a => {
+      out.add(normAnswer(a.replace(/\([^)]*\)/g,'')));       // without the brackets
+      out.add(normAnswer(a.replace(/[()]/g,'')));            // with their content
+    });
+  });
+  // a lone ending such as "-ière" is not an answer
+  return [...out].filter(v => v && !v.startsWith('-'));
+}

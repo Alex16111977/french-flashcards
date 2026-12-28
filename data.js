@@ -74,7 +74,7 @@ const VOCAB = {
     {fr:"le chapeau",ua:"капелюх",t:"Одяг"},{fr:"l'écharpe",ua:"шарф",t:"Одяг"},
     {fr:"le pull",ua:"светр",t:"Одяг"},{fr:"le tee-shirt",ua:"футболка",t:"Одяг"},
     {fr:"les lunettes",ua:"окуляри",t:"Одяг"},{fr:"le sac",ua:"сумка",t:"Одяг"},
-    {fr:"les gants",ua:"рукавиці",t:"Одяг"},{fr:"le jean",ua:"джинси",t:"Одяг"},
+    {fr:"les gants",ua:"рукавички",t:"Одяг"},{fr:"le jean",ua:"джинси",t:"Одяг"},
 
     {fr:"le bus",ua:"автобус",t:"Транспорт"},{fr:"le métro",ua:"метро",t:"Транспорт"},
     {fr:"le train",ua:"потяг",t:"Транспорт"},{fr:"l'avion",ua:"літак",t:"Транспорт"},
@@ -105,7 +105,7 @@ const VOCAB = {
   A2: [
     {fr:"le château",ua:"замок",t:"Дозвілля"},{fr:"le musée",ua:"музей",t:"Дозвілля"},
     {fr:"le théâtre",ua:"театр",t:"Дозвілля"},{fr:"le cinéma",ua:"кінотеатр",t:"Дозвілля"},
-    {fr:"sortir",ua:"виходити",t:"Дозвілля"},{fr:"aller au concert",ua:"на концерт",t:"Дозвілля"},
+    {fr:"sortir",ua:"виходити",t:"Дозвілля"},{fr:"aller au concert",ua:"йти на концерт",t:"Дозвілля"},
     {fr:"faire une balade",ua:"прогулюватися",t:"Дозвілля"},{fr:"la randonnée",ua:"похід",t:"Дозвілля"},
     {fr:"l'escalade",ua:"скелелазіння",t:"Дозвілля"},{fr:"le bricolage",ua:"майстрування",t:"Дозвілля"},
     {fr:"les jeux vidéo",ua:"відеоігри",t:"Дозвілля"},{fr:"la peinture",ua:"живопис",t:"Дозвілля"},
@@ -129,7 +129,7 @@ const VOCAB = {
     {fr:"la montagne",ua:"гора",t:"Природа"},{fr:"la forêt",ua:"ліс",t:"Природа"},
 
     {fr:"l'appartement",ua:"квартира",t:"Житло"},{fr:"le balcon",ua:"балкон",t:"Житло"},
-    {fr:"le jardin",ua:"сад",t:"Житло"},{fr:"le loyer",ua:"оренда",t:"Житло"},
+    {fr:"le jardin",ua:"сад",t:"Житло"},{fr:"le loyer",ua:"орендна плата",t:"Житло"},
     {fr:"le/la propriétaire",ua:"власник",t:"Житло"},{fr:"le/la locataire",ua:"орендар",t:"Житло"},
     {fr:"la douche",ua:"душ",t:"Житло"},{fr:"le four",ua:"духовка",t:"Житло"},
     {fr:"le réfrigérateur",ua:"холодильник",t:"Житло"},{fr:"l'étagère",ua:"полиця",t:"Житло"},
@@ -162,7 +162,7 @@ const VOCAB = {
     {fr:"acheter",ua:"купувати",t:"Гроші"},{fr:"dépenser",ua:"витрачати",t:"Гроші"},
     {fr:"économiser",ua:"заощаджувати",t:"Гроші"},{fr:"payer",ua:"платити",t:"Гроші"},
     {fr:"cher",ua:"дорогий",t:"Гроші"},{fr:"gratuit",ua:"безкоштовний",t:"Гроші"},
-    {fr:"le prix",ua:"ціна",t:"Гроші"},{fr:"la monnaie",ua:"здача",t:"Гроші"},
+    {fr:"le prix",ua:"ціна",t:"Гроші"},{fr:"la monnaie",ua:"решта; дрібні гроші",t:"Гроші"},
     {fr:"la carte bancaire",ua:"банківська картка",t:"Гроші"},
 
     {fr:"le chat",ua:"кіт",t:"Тварини"},{fr:"le chien",ua:"собака",t:"Тварини"},
@@ -202,13 +202,13 @@ const VOCAB = {
     {fr:"la francophonie",ua:"франкофонія",t:"Мова"},
     {fr:"l'accent",ua:"акцент",t:"Мова"},
     {fr:"la prononciation",ua:"вимова",t:"Мова"},
-    {fr:"le vocabulaire",ua:"словник",t:"Мова"},
+    {fr:"le vocabulaire",ua:"словниковий запас, лексика",t:"Мова"},
     {fr:"la grammaire",ua:"граматика",t:"Мова"},
     {fr:"l'expression",ua:"вислів",t:"Мова"},
     {fr:"maîtriser",ua:"опановувати",t:"Мова"},
     {fr:"couramment",ua:"вільно",t:"Мова"},
 
-    {fr:"l'embouteillage",ua:"пробка",t:"Місто"},
+    {fr:"l'embouteillage",ua:"затор",t:"Місто"},
     {fr:"la pollution",ua:"забруднення",t:"Місто"},
     {fr:"le transport en commun",ua:"громадський транспорт",t:"Місто"},
     {fr:"la piste cyclable",ua:"велодоріжка",t:"Місто"},
@@ -218,18 +218,18 @@ const VOCAB = {
     {fr:"la banlieue",ua:"передмістя",t:"Місто"},
     {fr:"le centre-ville",ua:"центр",t:"Місто"},
 
-    {fr:"réserver un hôtel",ua:"забронювати",t:"Подорож"},
+    {fr:"réserver un hôtel",ua:"забронювати готель",t:"Подорож"},
     {fr:"l'itinéraire",ua:"маршрут",t:"Подорож"},
     {fr:"le dépaysement",ua:"зміна обстановки",t:"Подорож"},
-    {fr:"hors des sentiers battus",ua:"поза маршрутами",t:"Подорож"},
+    {fr:"hors des sentiers battus",ua:"поза второваними шляхами",t:"Подорож"},
     {fr:"l'écotourisme",ua:"екотуризм",t:"Подорож"},
-    {fr:"s'émerveiller",ua:"дивуватися",t:"Подорож"},
+    {fr:"s'émerveiller",ua:"захоплюватися, зачаровуватися",t:"Подорож"},
     {fr:"flâner",ua:"прогулюватися",t:"Подорож"},
     {fr:"découvrir",ua:"відкривати",t:"Подорож"},
 
     {fr:"l'étudiant",ua:"студент",t:"Навчання"},
-    {fr:"la licence",ua:"бакалавр",t:"Навчання"},
-    {fr:"le master",ua:"магістр",t:"Навчання"},
+    {fr:"la licence",ua:"бакалаврат",t:"Навчання"},
+    {fr:"le master",ua:"магістратура",t:"Навчання"},
     {fr:"la thèse",ua:"дисертація",t:"Навчання"},
     {fr:"le stage",ua:"стажування",t:"Навчання"},
     {fr:"la lettre de motivation",ua:"мотиваційний лист",t:"Навчання"},
@@ -247,7 +247,7 @@ const VOCAB = {
     {fr:"démissionner",ua:"звільнитися",t:"Робота"},
   ],
   B2: [
-    {fr:"l'enjeu",ua:"виклик",t:"Суспільство"},
+    {fr:"l'enjeu",ua:"те, що поставлено на карту; ключове питання",t:"Суспільство"},
     {fr:"la précarité",ua:"нестабільність",t:"Суспільство"},
     {fr:"la solidarité",ua:"солідарність",t:"Суспільство"},
     {fr:"la citoyenneté",ua:"громадянство",t:"Суспільство"},
@@ -259,9 +259,9 @@ const VOCAB = {
     {fr:"l'engagement",ua:"залученість",t:"Суспільство"},
 
     {fr:"l'empreinte carbone",ua:"вуглецевий слід",t:"Екологія"},
-    {fr:"les énergies renouvelables",ua:"відновлювані енергії",t:"Екологія"},
+    {fr:"les énergies renouvelables",ua:"відновлювані джерела енергії",t:"Екологія"},
     {fr:"la biodiversité",ua:"біорізноманіття",t:"Екологія"},
-    {fr:"le réchauffement climatique",ua:"потепління",t:"Екологія"},
+    {fr:"le réchauffement climatique",ua:"глобальне потепління",t:"Екологія"},
     {fr:"le gaspillage",ua:"марнотратство",t:"Екологія"},
     {fr:"le recyclage",ua:"переробка",t:"Екологія"},
     {fr:"la consommation responsable",ua:"свідоме споживання",t:"Екологія"},
@@ -338,7 +338,7 @@ const PHRASES = {
     {fr:"Je suis étudiant(e).", ua:"Я студент(ка)."},
     {fr:"Tu parles français ?", ua:"Ти говориш французькою?"},
     {fr:"Un peu seulement.", ua:"Лише трохи."},
-    {fr:"Ravi(e) de te rencontrer.", ua:"Радий(а) зустрічі."},
+    {fr:"Ravi(e) de te rencontrer.", ua:"Радий (рада) зустрічі."},
   ],
   "Вираження думки": [
     {fr:"Je pense que…", ua:"Я думаю, що…"},
@@ -399,7 +399,7 @@ const DIALOGUES = [
       {who:"Touriste", fr:"C'est loin à pied ?", ua:"Далеко йти?"},
       {who:"Passant",  fr:"Non, dix minutes environ.", ua:"Ні, хвилин десять."},
       {who:"Touriste", fr:"Merci beaucoup, vous êtes très aimable.", ua:"Дуже дякую, ви дуже люб'язні."},
-      {who:"Passant",  fr:"Je vous en prie. Bonne visite !", ua:"Прошу. Гарного перегляду!"},
+      {who:"Passant",  fr:"Je vous en prie. Bonne visite !", ua:"Прошу. Приємного відвідування!"},
     ]
   },
   {
@@ -434,7 +434,7 @@ const DIALOGUES = [
     level: "B1",
     turns: [
       {who:"Recruteur", fr:"Parlez-moi un peu de votre parcours.", ua:"Розкажіть про свій шлях."},
-      {who:"Candidat",  fr:"J'ai fait mes études à Kyiv, puis un master à Lyon.", ua:"Навчався у Києві, потім магістр у Ліоні."},
+      {who:"Candidat",  fr:"J'ai fait mes études à Kyiv, puis un master à Lyon.", ua:"Навчався у Києві, потім магістратура в Ліоні."},
       {who:"Recruteur", fr:"Qu'est-ce qui vous intéresse dans ce poste ?", ua:"Що вас цікавить у цій посаді?"},
       {who:"Candidat",  fr:"La possibilité de travailler en équipe internationale.", ua:"Можливість працювати у міжнародній команді."},
       {who:"Recruteur", fr:"Quelles sont vos qualités principales ?", ua:"Ваші головні якості?"},
@@ -457,13 +457,13 @@ const GRAMMAR = [
         rows:[
           ["Означений","le livre","la table","les amis"],
           ["Неозначений","un livre","une table","des amis"],
-          ["Частковий","du pain","de la confiture","des œufs"],
+          ["Частковий","du pain","de la confiture","des épinards"],
         ]
       }
     ],
     notes:[
-      "Перед голосною: le → l' (l'ami, l'eau)",
-      "Після заперечення: un/une/des → de (Je n'ai pas de pain)",
+      "Перед голосною та німим h: le / la → l' (l'ami, l'eau)",
+      "Після заперечення: un / une / des / du / de la → de (Je n'ai pas de pain); після être артикль не змінюється",
     ]
   },
   {
@@ -494,7 +494,7 @@ const GRAMMAR = [
     level:"A1",
     intro:"Більшість французьких дієслів — І група (-er). Усі вони відмінюються однаково.",
     tables:[
-      { head:["Особа","parler","манер. закінч."],
+      { head:["Особа","parler","закінчення"],
         rows:[
           ["je","parle","-e"],
           ["tu","parles","-es"],
@@ -539,15 +539,15 @@ const GRAMMAR = [
           ["Participe","parlé","fini","vendu"],
         ]
       },
-      { head:["З avoir","","","",""],
+      { head:["З avoir","","","","",""],
         rows:[
-          ["j'ai parlé","tu as parlé","il a parlé","nous avons parlé","vous avez parlé"],
+          ["j'ai parlé","tu as parlé","il a parlé","nous avons parlé","vous avez parlé","ils ont parlé"],
         ]
       }
     ],
     notes:[
       "Більшість дієслів з avoir.",
-      "З être: aller, venir, monter, descendre, naître, mourir, entrer, sortir, partir, retourner, rester, tomber, devenir, revenir, passer.",
+      "З être: aller, venir, arriver, monter, descendre, naître, mourir, entrer, sortir, partir, retourner, rester, tomber, devenir, revenir, passer та всі зворотні дієслова (se lever…). Monter, descendre, sortir, retourner, passer з прямим додатком — з avoir: j'ai sorti le chien.",
       "З être participe узгоджується з підметом: elle est allée, ils sont allés.",
     ]
   },
@@ -571,7 +571,7 @@ const GRAMMAR = [
     notes:[
       "Основа: 1 ос. мн. теперішнього без -ons (nous parlons → parl-).",
       "Виняток: être → j'étais, tu étais…",
-      "Квант, коли, опис → imparfait; раптова дія → passé composé.",
+      "Звичка, тривалість, опис → imparfait; раптова дія → passé composé.",
     ]
   },
   {
@@ -621,7 +621,7 @@ const GRAMMAR = [
   },
   {
     id:"subjonctif",
-    title:"Subjonctif — умовний",
+    title:"Subjonctif — субʼюнктив",
     level:"B2",
     intro:"Вживається після виразів емоції, необхідності, сумніву, бажання.",
     tables:[
@@ -698,11 +698,12 @@ const TIME_EXP = [
 // --- Verbs: most important ~30 conjugated ---
 function erConj(verb, participe){
   const stem = verb.slice(0,-2);
+  const je = /^[aeiouyhâéèêîô]/i.test(verb) ? "j'" : "je ";
   return {
-    présent:[`je ${stem}e`,`tu ${stem}es`,`il ${stem}e`,`nous ${stem}ons`,`vous ${stem}ez`,`ils ${stem}ent`],
+    présent:[`${je}${stem}e`,`tu ${stem}es`,`il ${stem}e`,`nous ${stem}ons`,`vous ${stem}ez`,`ils ${stem}ent`],
     "passé composé":[`j'ai ${participe||stem+'é'}`,`tu as ${participe||stem+'é'}`,`il a ${participe||stem+'é'}`,`nous avons ${participe||stem+'é'}`,`vous avez ${participe||stem+'é'}`,`ils ont ${participe||stem+'é'}`],
-    imparfait:[`je ${stem}ais`,`tu ${stem}ais`,`il ${stem}ait`,`nous ${stem}ions`,`vous ${stem}iez`,`ils ${stem}aient`],
-    futur:[`je ${stem}erai`,`tu ${stem}eras`,`il ${stem}era`,`nous ${stem}erons`,`vous ${stem}erez`,`ils ${stem}eront`],
+    imparfait:[`${je}${stem}ais`,`tu ${stem}ais`,`il ${stem}ait`,`nous ${stem}ions`,`vous ${stem}iez`,`ils ${stem}aient`],
+    futur:[`${je}${stem}erai`,`tu ${stem}eras`,`il ${stem}era`,`nous ${stem}erons`,`vous ${stem}erez`,`ils ${stem}eront`],
   };
 }
 
@@ -883,7 +884,7 @@ VOCAB.B2.push(
   {fr:"la résilience",ua:"стійкість",t:"Психологія"},{fr:"l'anxiété",ua:"тривога",t:"Психологія"},
   {fr:"la dépression",ua:"депресія",t:"Психологія"},{fr:"le burn-out",ua:"вигорання",t:"Психологія"},
   {fr:"la méditation",ua:"медитація",t:"Психологія"},{fr:"l'introspection",ua:"самоаналіз",t:"Психологія"},
-  {fr:"l'épanouissement",ua:"розквіт",t:"Психологія"},{fr:"le bien-être",ua:"добробут",t:"Психологія"},
+  {fr:"l'épanouissement",ua:"розквіт",t:"Психологія"},{fr:"le bien-être",ua:"благополуччя, гарне самопочуття",t:"Психологія"},
   {fr:"l'estime de soi",ua:"самооцінка",t:"Психологія"},{fr:"surmonter",ua:"долати",t:"Психологія"},
   {fr:"la géopolitique",ua:"геополітика",t:"Політика"},{fr:"le conflit",ua:"конфлікт",t:"Політика"},
   {fr:"les négociations",ua:"перемовини",t:"Політика"},{fr:"l'accord",ua:"угода",t:"Політика"},
@@ -920,7 +921,7 @@ PHRASES["Погода"] = [
   {fr:"Il fait mauvais.",ua:"Погана погода."},
   {fr:"Il pleut.",ua:"Йде дощ."},
   {fr:"Il neige.",ua:"Йде сніг."},
-  {fr:"Il fait chaud.",ua:"Тепло."},
+  {fr:"Il fait chaud.",ua:"Жарко."},
   {fr:"Il fait froid.",ua:"Холодно."},
   {fr:"Il y a du vent.",ua:"Вітряно."},
   {fr:"Il y a du brouillard.",ua:"Туман."},
