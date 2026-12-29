@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Édito A1 — Français</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Рівень A1</div>
+      <h1>Édito <em>A1</em></h1>
+      <p class="lede">Слова, вирази, граматика й дієслова рівня A1. Переклад українською, англійською та німецькою, слова з транскрипцією. Великий шрифт з обох боків.</p>
+    </div>
+    <div class="meta">
+      <span>карток</span><b id="totalCards">—</b>
+      <span style="margin-top:8px;display:block">юнітів</span><b id="totalUnits">—</b>
+    </div>
+  </section>
+
+  <div class="modgrid" id="decks"></div>
+
+  <div class="rule-soft"></div>
+
+  <div class="panel" style="margin-bottom:14px">
+    <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:6px">
+      <h2>Сьогодні</h2><span class="eyebrow">прогрес зберігається у браузері</span>
+    </div>
+    <div class="statstrip" style="margin:6px 0 16px">
+      <span>серія 🔥 <b id="hStreak">0</b> дн.</span>
+      <span>повторено сьогодні <b id="hToday">0</b></span>
+      <span>пора повторити <b id="hDue">0</b></span>
+    </div>
+    <h3 style="margin-bottom:6px">Експорт в Anki</h3>
+    <p style="color:var(--ink-2);font-size:13.5px;margin-bottom:12px;max-width:60ch">Завантаж .txt (таб-розділений) і імпортуй у застосунок <b>Anki</b> на телефоні — отримаєш ті самі картки зі справжніми інтервальними повтореннями й синхронізацією між пристроями.</p>
+    <div class="row">
+      <button class="btn" id="expW">⬇ Слова</button>
+      <button class="btn" id="expX">⬇ Вирази</button>
+      <button class="btn" id="expV">⬇ Дієслова (з відмінюванням)</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="row" style="justify-content:space-between;align-items:baseline;margin-bottom:14px">
+      <h2>Юніти</h2>
+      <span class="eyebrow" id="unitsDone">за темами</span>
+    </div>
+    <div id="unitList" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
+<script src="basic-tr.js"></script>
+<script src="basic-grammar.js"></script>
+<script src="edito.js"></script>
+<script src="basic.js"></script>
+<script>fillBasic('A1');</script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script>
+renderChrome('edito-a1');
+
+const decks = [
+  {href:'edito-a1-words.html',       num:'W', title:'Слова',     tint:'blush',
+    desc:'Словник з транскрипцією. FR + IPA → UA · EN · DE. Великий шрифт.', cnt:EDITO_WORDS.length+' слів'},
+  {href:'edito-a1-quiz.html',        num:'Q', title:'Квіз',      tint:'sky',
+    desc:'Активне пригадування: вибір, введення, на слух. З інтервальними повтореннями.', cnt:'3 режими'},
+  {href:'edito-a1-expressions.html', num:'X', title:'Вирази',    tint:'mint',
+    desc:'Готові фрази за ситуаціями. UA + аналоги EN / DE.',   cnt:EDITO_EXPR.length+' фраз'},
+  {href:'edito-a1-grammar.html',     num:'G', title:'Граматика', tint:'lilac',
+    desc:'Артиклі, запитання, заперечення, перші часи, прийменники…',     cnt:EDITO_GRAMMAR.length+' тем'},
+  {href:'edito-a1-verbs.html',       num:'V', title:'Дієслова',  tint:'butter',
+    desc:'Кожне дієслово в 10 часах, із прикладом. UA · EN · DE.',   cnt:EDITO_VERBS.length+' дієслів'},
+];
+
+document.getElementById('decks').innerHTML = decks.map(d=>`
+  <a class="modtile tint-${d.tint}" href="${d.href}">
+    <div class="top"><div class="ico">${d.num}</div><span class="eyebrow">deck</span></div>
+    <div><h3>${d.title}</h3><p>${d.desc}</p></div>
+    <div class="foot"><span class="cnt">${d.cnt}</span><span class="arrow">→</span></div>
+  </a>`).join('');
+
+const units = [...new Set(EDITO_WORDS.map(x=>x.unit))].sort((a,b)=>a-b);
+document.getElementById('totalCards').textContent = EDITO_WORDS.length+EDITO_EXPR.length+EDITO_VERBS.length;
+document.getElementById('totalUnits').textContent = units.filter(Boolean).length;
+
+document.getElementById('unitList').innerHTML = Object.entries(EDITO_UNITS).map(([n,t])=>{
+  const has = units.includes(+n);
+  const wc = EDITO_WORDS.filter(w=>w.unit==n).length;
+  return `<div class="p" style="background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;${has?'':'opacity:.4'}">
+    <div style="font-weight:700">${unitName(n)}</div>
+    <div style="font:500 11px 'JetBrains Mono';color:var(--mute);margin-top:3px">${has?wc+' слів':'незабаром'}</div>
+  </div>`;
+}).join('');
+
+/* ---- today / streak ---- */
+const dueAll = SRS.queue('edito-a1-words',EDITO_WORDS.map(w=>w.fr),20).length
+             + SRS.queue('edito-a1-expr', EDITO_EXPR.map(e=>e.fr),20).length
+             + SRS.queue('edito-a1-verbs',EDITO_VERBS.map(v=>v.fr),20).length;
+document.getElementById('hStreak').textContent=Streak.current();
+document.getElementById('hToday').textContent=Streak.todayCount();
+document.getElementById('hDue').textContent=dueAll;
+
+/* ---- Anki export (tab-separated, Basic note) ---- */
+const esc=s=>(s||'').replace(/[\t\n\r]/g,' ');
+function tsv(rows){return '#separator:tab\n#html:true\n'+rows.map(r=>r.join('\t')).join('\n');}
+function dl(name,text){const b=new Blob([text],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();}
+document.getElementById('expW').onclick=()=>dl('edito-a1-mots.txt',tsv(EDITO_WORDS.map(w=>[
+  esc(w.fr)+(w.ipa?' <br>['+esc(w.ipa)+']':''),
+  esc(w.ua)+'<br>EN: '+esc(w.en)+'<br>DE: '+esc(w.de)+'<br><i>'+(w.unit?'U'+w.unit+' · ':'')+esc(w.theme)+'</i>'])));
+document.getElementById('expX').onclick=()=>dl('edito-a1-expressions.txt',tsv(EDITO_EXPR.map(e=>[
+  esc(e.fr), esc(e.ua)+'<br>EN: '+esc(e.en)+'<br>DE: '+esc(e.de)])));
+document.getElementById('expV').onclick=()=>dl('edito-a1-verbes.txt',tsv(EDITO_VERBS.map(v=>[
+  esc(v.fr),
+  esc(v.ua)+' · '+esc(v.en)+' · '+esc(v.de)+'<br>'+EDITO_TENSES.map(t=>'<b>'+t+':</b> '+esc(v.conj[t].join(', '))).join('<br>')
+  +(v.example?'<br><i>'+esc(v.example)+'</i>':'')])));
+</script>
+</body>
+</html>

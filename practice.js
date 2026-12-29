@@ -19,14 +19,18 @@ function baseCards(){
   }
   const phrases = Object.entries(PHRASES).flatMap(([theme, list]) => list.map(c => ({...c, theme, kind: 'x'})));
   const verbs = VERBS.map(c => ({...c, sub: c.level, kind: 'v'}));
-  return [...words.values(), ...phrases, ...verbs].map(c => ({...c, level: 'A', unit: null}));
+  // deck: the section (A1 or A2) that has this very card, so that practice counts there too
+  const decks = new Map(DECK_LEVELS.slice().reverse().flatMap(l => deckWords(l).map(w => [w.fr, l])));
+  const deckOf = c => c.kind === 'w' ? decks.get(c.fr) : c.kind === 'x' ? phraseLevel(c.theme) : DECK_LEVELS.includes(c.level) ? c.level : null;
+  return [...words.values(), ...phrases, ...verbs].map(c => { const l = deckOf(c); return {...c, ...BASIC_TR.get(c.fr), level: 'A', unit: null, deck: l ? 'edito-' + l.toLowerCase() : null}; });
 }
 
 /* ---- repetition: the same storage as the card pages ---- */
-const deckName = (level, kind) => level === 'A' ? null : 'edito' + (level === 'B2' ? '-b2' : '') + {w: '-words', x: '-expr', v: '-verbs'}[kind];
+const DECK_KIND = {w: '-words', x: '-expr', v: '-verbs'};
+const deckName = (level, kind) => level === 'A' ? null : 'edito' + (level === 'B2' ? '-b2' : '') + DECK_KIND[kind];
 /* quiet: the mistake is already listed in another form (a verb tense, for example) */
 function gradeCard(card, ok, quiet){
-  const deck = deckName(card.level, card.kind);
+  const deck = card.deck ? card.deck + DECK_KIND[card.kind] : deckName(card.level, card.kind);
   if(!deck){ Streak.mark(); if(!quiet) Mistakes.mark({t: 'word', level: card.level, kind: card.kind, fr: card.fr}, ok); return; }
   SRS.review(deck, card.fr, ok ? 'good' : 'hard');
   Progress[ok ? 'addKnown' : 'addUnknown'](deck, card.fr, quiet);

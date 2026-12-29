@@ -73,10 +73,10 @@
 renderChrome('index');
 
 const modules = [
-  {href:'flashcards.html', num:'01', title:'Картки',    tint:'blush',
-    desc:'Інтерактивний словник з вимовою. Перегортай та позначай.', cnt:()=>allWords().length+' слів'},
-  {href:'quiz.html',       num:'02', title:'Квіз',       tint:'mint',
-    desc:'Чотири режими: вибір, введення, слух, зворотний переклад.', cnt:()=>'4 режими'},
+  {href:'edito-a1.html',   num:'A1', title:'Édito A1',   tint:'blush',
+    desc:'Початок: слова, вирази, граматика й дієслова — UA · EN · DE.', cnt:()=>deckWords('A1').length+' слів'},
+  {href:'edito-a2.html',   num:'A2', title:'Édito A2',   tint:'mint',
+    desc:'Наступний крок: слова, вирази, граматика й дієслова — UA · EN · DE.', cnt:()=>deckWords('A2').length+' слів'},
   {href:'phrases.html',    num:'03', title:'Фрази',      tint:'peach',
     desc:'Готові фрази для кафе, готелю, магазину, знайомства, SOS.', cnt:()=>Object.keys(PHRASES).length+' ситуацій'},
   {href:'dialogues.html',  num:'04', title:'Діалоги',    tint:'sky',
@@ -135,7 +135,7 @@ document.getElementById('modules').innerHTML = modules.map(m=>`
 const all = allWords();
 document.getElementById('totalWords').textContent = all.length;
 let known = 0;
-for(const p of ['flashcards','quiz']) known += (Progress.get(p).known||[]).length;
+for(const p of ['edito-a1-words','edito-a2-words']) known += (Progress.get(p).known||[]).length;
 document.getElementById('totalKnown').textContent = known;
 
 const day = Math.floor(Date.now()/86400000);

@@ -836,3 +836,19 @@ function allWords(){
   for(const lvl of Object.keys(VOCAB)) for(const w of VOCAB[lvl]) if(!a.has(w.fr)) a.set(w.fr,{...w, level:lvl});
   return [...a.values()];
 }
+/* The words of the sections A1 and A2: the Édito list and the old base list as one deck.
+   Each word once; the Édito entry wins because it shows both genders. */
+const DECK_LEVELS = ['A1','A2'];
+/* the phrases for A2; the rest belong to A1 */
+const phraseLevel = theme => ['У готелі','Вираження думки','Надзвичайні ситуації','У транспорті','На роботі'].includes(theme) ? 'A2' : 'A1';
+const deckKey = fr => fr.toLowerCase().replace(/\s*\([^)]*\)/g,'').split(/ [\/≠=] /)[0].trim();
+function deckWords(level){
+  const list = [...VOCAB['Édito '+level], ...VOCAB[level]].map(w=>({...w,level}));
+  const seen = new Map();
+  for(const w of list){
+    const k = deckKey(w.fr), old = seen.get(k);
+    if(!old) seen.set(k,w);
+    else if(!old.ua.toLowerCase().split(/[;,\/]/).some(x=>w.ua.toLowerCase().includes(x.trim()))) seen.set(k,{...old,ua:old.ua+'; '+w.ua});
+  }
+  return [...seen.values()];
+}

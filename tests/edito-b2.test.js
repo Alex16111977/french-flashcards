@@ -53,7 +53,7 @@ for(const v of ["s'expatrier","se déconnecter","s'entraîner","s'exprimer"]){
   Object.keys(c).forEach(t=>assert.deepStrictEqual(c[t],want[t],'B1 '+v+' / '+t));
 }
 /* no card twice in a B1 deck: progress is stored by its French text */
-const B1=['edito.js','edito-content.js','edito-data-4-12.js','edito-data-7-9.js','edito-data-10-12.js','edito-verbs-4-12.js','edito-cahier-expr.js','edito-verbs-extra.js','edito-expr-extra.js'];
+const B1=['edito.js','edito-content.js','edito-data-4-12.js','edito-data-7-9.js','edito-data-10-12.js','edito-verbs-4-12.js','edito-cahier-expr.js','edito-verbs-extra.js','edito-expr-extra.js','edito-words-extra.js'];
 const all=load(B1,'{w:EDITO_WORDS,x:EDITO_EXPR,v:EDITO_VERBS}');
 for(const k in all){ const seen=new Set(); all[k].forEach(c=>{ const f=c.fr.toLowerCase(); assert(!seen.has(f),'B1 duplicate '+k+': '+c.fr); seen.add(f); }); }
 

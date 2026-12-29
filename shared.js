@@ -14,14 +14,24 @@ const PAGES = [
   {id:'conj',      href:'conj.html',      label:'Дієвідміна на час', ic:'⏱', tint:'mint', sec:'Тренування'},
   {id:'pairs',     href:'pairs.html',     label:'Схожі слова', ic:'≈', tint:'lilac',  sec:'Тренування'},
   {id:'reading',   href:'reading.html',   label:'Читання',     ic:'¶', tint:'peach',  sec:'Тренування'},
-  {id:'flashcards',href:'flashcards.html',label:'Картки',      ic:'01', tint:'blush',  sec:'Словник'},
-  {id:'quiz',      href:'quiz.html',      label:'Квіз',        ic:'02', tint:'mint',   sec:'Словник'},
   {id:'phrases',   href:'phrases.html',   label:'Фрази',       ic:'03', tint:'peach',  sec:'Словник'},
   {id:'dialogues', href:'dialogues.html', label:'Діалоги',     ic:'04', tint:'sky',    sec:'Словник'},
   {id:'verbs',     href:'verbs.html',     label:'Дієслова',    ic:'05', tint:'butter', sec:'Теорія'},
   {id:'method',    href:'method.html',    label:'Методичка',   ic:'M', tint:'peach',  sec:'Теорія'},
   {id:'grammar',   href:'grammar.html',   label:'Граматика',   ic:'06', tint:'lilac',  sec:'Теорія'},
   {id:'datetime',  href:'datetime.html',  label:'Час і дата',  ic:'07', tint:'mint',   sec:'Теорія'},
+  {id:'edito-a1', href:'edito-a1.html', label:'Огляд', ic:'É', tint:'peach', sec:'Édito A1'},
+  {id:'edito-a1-words', href:'edito-a1-words.html', label:'Слова', ic:'W', tint:'blush', sec:'Édito A1'},
+  {id:'edito-a1-quiz', href:'edito-a1-quiz.html', label:'Квіз', ic:'Q', tint:'sky', sec:'Édito A1'},
+  {id:'edito-a1-expr', href:'edito-a1-expressions.html', label:'Вирази', ic:'X', tint:'mint', sec:'Édito A1'},
+  {id:'edito-a1-grammar', href:'edito-a1-grammar.html', label:'Граматика', ic:'G', tint:'lilac', sec:'Édito A1'},
+  {id:'edito-a1-verbs', href:'edito-a1-verbs.html', label:'Дієслова', ic:'V', tint:'butter', sec:'Édito A1'},
+  {id:'edito-a2', href:'edito-a2.html', label:'Огляд', ic:'É', tint:'peach', sec:'Édito A2'},
+  {id:'edito-a2-words', href:'edito-a2-words.html', label:'Слова', ic:'W', tint:'blush', sec:'Édito A2'},
+  {id:'edito-a2-quiz', href:'edito-a2-quiz.html', label:'Квіз', ic:'Q', tint:'sky', sec:'Édito A2'},
+  {id:'edito-a2-expr', href:'edito-a2-expressions.html', label:'Вирази', ic:'X', tint:'mint', sec:'Édito A2'},
+  {id:'edito-a2-grammar', href:'edito-a2-grammar.html', label:'Граматика', ic:'G', tint:'lilac', sec:'Édito A2'},
+  {id:'edito-a2-verbs', href:'edito-a2-verbs.html', label:'Дієслова', ic:'V', tint:'butter', sec:'Édito A2'},
   {id:'edito',        href:'edito.html',            label:'Огляд',        ic:'É', tint:'peach',  sec:'Édito B1'},
   {id:'edito-words',  href:'edito-words.html',      label:'Слова',        ic:'W', tint:'blush',  sec:'Édito B1'},
   {id:'edito-quiz',   href:'edito-quiz.html',       label:'Квіз',         ic:'Q', tint:'sky',    sec:'Édito B1'},
@@ -143,7 +153,8 @@ function toast(msg){
    item.t: word · accent (level, kind, fr), form (level, fr, tense, i), gender (noun), pair (id) */
 const Mistakes = {
   KEY:'fr.mistakes',
-  PAGES:{flashcards:'A w', quiz:'A w', 'edito-words':'B1 w', 'edito-expr':'B1 x', 'edito-verbs':'B1 v', 'edito-b2-words':'B2 w', 'edito-b2-expr':'B2 x', 'edito-b2-verbs':'B2 v'},
+  PAGES:{'edito-a1-words':'A w', 'edito-a1-expr':'A x', 'edito-a1-verbs':'A v', 'edito-a2-words':'A w', 'edito-a2-expr':'A x', 'edito-a2-verbs':'A v',
+    'edito-words':'B1 w', 'edito-expr':'B1 x', 'edito-verbs':'B1 v', 'edito-b2-words':'B2 w', 'edito-b2-expr':'B2 x', 'edito-b2-verbs':'B2 v'},
   load(){ try{ return JSON.parse(localStorage.getItem(this.KEY)||'{}'); }catch(e){ return {}; } },
   save(d){ localStorage.setItem(this.KEY, JSON.stringify(d)); },
   id(x){ return [x.t, x.level, x.kind, x.fr, x.tense, x.i, x.noun, x.id].filter(v=>v!==undefined).join('|'); },
@@ -165,6 +176,21 @@ const Progress = {
   addKnown(page, fr, quiet){ if(!quiet) Mistakes.fromPage(page, fr, true); const p=this.get(page); p.known=p.known||[]; if(!p.known.includes(fr)) p.known.push(fr); p.unknown=(p.unknown||[]).filter(x=>x!==fr); this.set(page,p); },
   addUnknown(page, fr, quiet){ if(!quiet) Mistakes.fromPage(page, fr, false); const p=this.get(page); p.unknown=p.unknown||[]; if(!p.unknown.includes(fr)) p.unknown.push(fr); p.known=(p.known||[]).filter(x=>x!==fr); this.set(page,p); },
 };
+
+/* «Картки» and «Квіз» became the sections A1 and A2: carry their marks over once */
+function moveOldProgress(){
+  const old = ['flashcards','quiz'].filter(p => localStorage.getItem(Progress.key(p)));
+  if(!old.length || typeof deckWords !== 'function') return;
+  for(const level of DECK_LEVELS){
+    const page = 'edito-'+level.toLowerCase()+'-words', byKey = new Map(deckWords(level).map(w => [deckKey(w.fr), w.fr]));
+    for(const p of old){ const d = Progress.get(p);
+      (d.known||[]).forEach(fr => { const x = byKey.get(deckKey(fr)); if(x) Progress.addKnown(page, x, true); });
+      (d.unknown||[]).forEach(fr => { const x = byKey.get(deckKey(fr)); if(x) Progress.addUnknown(page, x, true); });
+    }
+  }
+  old.forEach(p => localStorage.removeItem(Progress.key(p)));
+}
+moveOldProgress();
 
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
 function pick(a){ return a[Math.floor(Math.random()*a.length)] }

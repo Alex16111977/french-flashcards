@@ -6,5 +6,7 @@ for(const p of pages){
   try{ new Function('return (async()=>{'+parts.map(x=>x[1]).join('\n;')+'\n})'); }catch(e){ assert.fail(p+': '+e.message); }
   const seen=new Map(); for(const [f,src] of parts) for(const m of src.matchAll(/^function (\w+)/gm)){ assert(!seen.has(m[1])||seen.get(m[1])===f,`${p}: ${m[1]} in ${seen.get(m[1])} and ${f}`); seen.set(m[1],f); }
 }
-const links=[...R('shared.js').matchAll(/href:'([^']+)'/g)].map(m=>m[1]); links.forEach(l=>assert(pages.includes(l),l)); pages.forEach(p=>assert(links.includes(p),'not in the menu: '+p));
+const links=[...R('shared.js').matchAll(/href:'([^']+)'/g)].map(m=>m[1]); links.forEach(l=>assert(pages.includes(l),l)); /* old addresses only lead to the new pages */
+pages.filter(p=>!/http-equiv="refresh"/.test(R(p))).forEach(p=>assert(links.includes(p),'not in the menu: '+p));
+for(const p of pages){ const m=R(p).match(/url=([^"]+)"/); if(m) assert(links.includes(m[1]),p); }
 console.log('ok:',pages.length,'pages');

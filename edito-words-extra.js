@@ -1,4 +1,4 @@
-/* Édito B1: слова зі сторінок «Vocabulaire», яких бракувало в колоді */
+/* Édito B1: слова зі сторінок «Vocabulaire», яких бракувало в колоді, і 12 слів зі старого списку B1 */
 EDITO_WORDS.push(
 {"unit":1,"theme":"L'amour","fr":"être romantique = être fleur bleue","ipa":"ɛtʁ ʁomɑ̃tik, ɛtʁ flœʁ blø","ua":"бути романтичним, сентиментальним","en":"to be romantic, sentimental","de":"romantisch sein"},
 {"unit":1,"theme":"L'amitié","fr":"partager des bons moments","ipa":"paʁtaʒe de bɔ̃ momɑ̃","ua":"проводити разом приємні миті","en":"to share good times","de":"schöne Momente teilen"},
@@ -202,7 +202,19 @@ EDITO_WORDS.push(
 {"unit":12,"theme":"Les valeurs du bénévolat","fr":"la grâce","ipa":"la ɡʁas","ua":"благодать, грація","en":"grace","de":"die Gnade, die Anmut"},
 {"unit":12,"theme":"Le monde associatif","fr":"la structure","ipa":"la stʁyktyʁ","ua":"організація, структура","en":"organisation, structure","de":"die Einrichtung"},
 {"unit":12,"theme":"L'insertion sociale","fr":"définir un projet professionnel","ipa":"definiʁ œ̃ pʁoʒɛ pʁofɛsjɔnɛl","ua":"визначити професійний план","en":"to define a career plan","de":"ein Berufsziel festlegen"},
-{"unit":12,"theme":"L'insertion sociale","fr":"la reconstruction de soi","ipa":"la ʁəkɔ̃stʁyksjɔ̃ də swa","ua":"відновлення себе","en":"rebuilding oneself","de":"der Neuaufbau des Selbst"}
+{"unit":12,"theme":"L'insertion sociale","fr":"la reconstruction de soi","ipa":"la ʁəkɔ̃stʁyksjɔ̃ də swa","ua":"відновлення себе","en":"rebuilding oneself","de":"der Neuaufbau des Selbst"},
+{"unit":11,"theme":"La création artistique","fr":"le roman","ipa":"lə ʁɔmɑ̃","ua":"роман","en":"novel","de":"der Roman"},
+{"unit":11,"theme":"La création artistique","fr":"la nouvelle","ipa":"la nuvɛl","ua":"новела, оповідання","en":"short story","de":"die Novelle, die Kurzgeschichte"},
+{"unit":1,"theme":"L'amitié","fr":"le meilleur ami, la meilleure amie","ipa":"lə mɛjœʁ ami, la mɛjœʁ ami","ua":"найкращий друг, найкраща подруга","en":"best friend","de":"der beste Freund, die beste Freundin"},
+{"unit":3,"theme":"Le spectacle","fr":"applaudir","ipa":"aplodiʁ","ua":"аплодувати","en":"to applaud","de":"applaudieren, klatschen"},
+{"unit":4,"theme":"Apprendre une langue","fr":"le vocabulaire","ipa":"lə vɔkabylɛʁ","ua":"словниковий запас, лексика","en":"vocabulary","de":"der Wortschatz"},
+{"unit":4,"theme":"Apprendre une langue","fr":"la grammaire","ipa":"la ɡʁamɛʁ","ua":"граматика","en":"grammar","de":"die Grammatik"},
+{"unit":4,"theme":"Apprendre une langue","fr":"parler couramment","ipa":"paʁle kuʁamɑ̃","ua":"вільно розмовляти (мовою)","en":"to speak fluently","de":"fließend sprechen"},
+{"unit":11,"theme":"Le regard des autres","fr":"critiquer","ipa":"kʁitike","ua":"критикувати","en":"to criticise","de":"kritisieren"},
+{"unit":11,"theme":"Se sentir mal","fr":"douter (de)","ipa":"dute","ua":"сумніватися (в)","en":"to doubt","de":"zweifeln (an)"},
+{"unit":12,"theme":"Vivre en société","fr":"la tolérance","ipa":"la tɔleʁɑ̃s","ua":"толерантність, терпимість","en":"tolerance","de":"die Toleranz"},
+{"unit":12,"theme":"Vivre en société","fr":"l'intolérance (f.)","ipa":"lɛ̃tɔleʁɑ̃s","ua":"нетерпимість","en":"intolerance","de":"die Intoleranz"},
+{"unit":12,"theme":"Vivre en société","fr":"la conviction","ipa":"la kɔ̃viksjɔ̃","ua":"переконання","en":"conviction, belief","de":"die Überzeugung"}
 );
 { // слова однієї теми стоять поруч
   const order = new Map(); EDITO_WORDS.forEach(w => { const k = w.unit + w.theme; if(!order.has(k)) order.set(k, order.size); });
