@@ -4,6 +4,7 @@
 
 const PAGES = [
   {id:'index',     href:'index.html',     label:'Дім',         ic:'H', tint:'sand',   sec:'Огляд'},
+  {id:'edito-listen', href:'edito-listen.html', label:'Слухати', ic:'♪', tint:'mint', sec:'У дорозі'},
   {id:'flashcards',href:'flashcards.html',label:'Картки',      ic:'01', tint:'blush',  sec:'Словник'},
   {id:'quiz',      href:'quiz.html',      label:'Квіз',        ic:'02', tint:'mint',   sec:'Словник'},
   {id:'phrases',   href:'phrases.html',   label:'Фрази',       ic:'03', tint:'peach',  sec:'Словник'},
@@ -83,7 +84,7 @@ function renderChrome(activeId){
     }
   }
   html += `<div class="foot">
-    Прогрес зберігається локально. Озвучка — Google TTS.
+    Прогрес зберігається локально. Озвучка карток — Google TTS.
   </div>`;
   aside.innerHTML = html;
 }

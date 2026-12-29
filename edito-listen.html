@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Édito · Слухати</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .lgroup{margin-bottom:18px}
+  .lgroup .kicker{margin-bottom:8px;display:block}
+  .lgroup .units{margin:0}
+  #kinds,#mins{flex-wrap:wrap}
+  .chip:disabled{opacity:.4;cursor:default}
+  #player{margin-top:20px;text-align:center}
+  #player audio{width:100%;margin:18px 0 14px}
+  #cueFr{font:700 clamp(22px,5vw,32px)/1.25 'Manrope';overflow-wrap:anywhere}
+  #cueUa{font-size:18px;color:var(--mute);margin-top:8px;min-height:28px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Édito B1 · B2 · У дорозі</div>
+      <h1>Слухати <em>écouter</em></h1>
+      <p class="lede">Французькою, пауза, щоб пригадати, українською і ще раз французькою. Кожен новий запис має інший порядок карток.</p>
+    </div>
+    <div class="meta"><span>карток на вибір</span><b id="nPool">0</b></div>
+  </section>
+
+  <div class="panel">
+    <div class="lgroup"><span class="kicker">Рівень</span><div class="units" id="levels"></div></div>
+    <div class="lgroup" id="unitGroup"><span class="kicker">Юніт</span><div class="units" id="units"></div></div>
+    <div class="lgroup"><span class="kicker">Що слухати</span><div class="units" id="kinds"></div></div>
+    <div class="lgroup"><span class="kicker">Тривалість</span><div class="units" id="mins"></div></div>
+    <button class="btn" id="make">Створити</button>
+    <p class="mono" id="status" role="status" style="margin-top:12px;min-height:20px;color:var(--mute)"></p>
+  </div>
+
+  <div class="panel" id="player" style="display:none">
+    <div id="cueFr"></div>
+    <div id="cueUa"></div>
+    <audio id="audio" controls preload="auto"></audio>
+    <div><a class="btn ghost" id="save">↓ Завантажити MP3</a></div>
+    <p style="margin-top:12px;color:var(--mute);font-size:14px">Завантаж запис удома, щоб слухати без інтернету.</p>
+  </div>
+</div>
+
+<script src="edito.js"></script>
+<script>const UNITS_B1 = {...EDITO_UNITS};</script>
+<script src="edito-b2.js"></script>
+<script>const UNITS_B2 = {...EDITO_UNITS};</script>
+<script src="edito-audio.js"></script>
+<script src="edito-listen.js"></script>
+<script src="shared.js"></script>
+<script>
+renderChrome('edito-listen');
+const $=id=>document.getElementById(id);
+const KINDS={w:'Слова', x:'Вирази', v:'Дієслова'};
+const opt={level:'all', unit:'all', kinds:new Set(['w','x','v']), min:30};
+let cues=[], cur=-1, url=null, busy=false;
+
+const pool=o=>listenPool(AUDIO,{...opt,...o});
+const chip=(on,val,text,off)=>`<button class="chip ${on?'active':''}" aria-pressed="${!!on}" data-v="${val}" ${off?'disabled':''}>${text}</button>`;
+function bind(id,fn){ $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ if(!busy){ fn(b.dataset.v); draw(); } }); }
+
+function draw(){
+  $('levels').innerHTML=[['all','B1 і B2'],['B1','B1'],['B2','B2']].map(([v,t])=>chip(opt.level===v,v,t)).join('');
+  bind('levels',v=>{ opt.level=v; opt.unit='all'; });
+
+  $('unitGroup').style.display=opt.level==='all'?'none':'';
+  const names=opt.level==='B2'?UNITS_B2:UNITS_B1;
+  const left=$('units').scrollLeft;
+  $('units').innerHTML=chip(opt.unit==='all','all','Усі')+
+    Array.from({length:12},(_,i)=>i+1).map(u=>chip(opt.unit===u,u,`U${u} · ${names[u]}`)).join('');
+  $('units').scrollLeft=left;
+  bind('units',v=>{ opt.unit=v==='all'?v:+v; });
+
+  $('kinds').innerHTML=Object.keys(KINDS).map(k=>{
+    const n=pool({kinds:new Set([k])}).length;
+    return chip(opt.kinds.has(k)&&n, k, `${KINDS[k]} · ${n}`, !n);
+  }).join('');
+  bind('kinds',k=>{ opt.kinds.has(k)?opt.kinds.delete(k):opt.kinds.add(k); });
+
+  $('mins').innerHTML=[15,30,60].map(m=>chip(opt.min===m,m,m+' хв')).join('');
+  bind('mins',v=>{ opt.min=+v; });
+
+  const n=pool().length;
+  $('nPool').textContent=n; $('make').disabled=busy||!n;
+}
+
+async function getClip(name){
+  for(let tries=0;;tries++){
+    try{
+      const r=await fetch('audio/'+name+'.mp3');
+      if(!r.ok) throw new Error(r.status);
+      return new Uint8Array(await r.arrayBuffer());
+    }catch(e){ if(tries>=2) throw e; await new Promise(ok=>setTimeout(ok,600)); }
+  }
+}
+
+$('make').onclick=async()=>{
+  const p=pool(); if(busy||!p.length) return;
+  busy=true; draw();
+  try{
+    const cards=pickCards(p, opt.min*60, AUDIO_BYTES_PER_SEC);
+    const ids=[...new Set(cards.map(r=>r[5]))], total=ids.length, clips=new Map();
+    $('status').textContent='Збираю запис… 0%';
+    const silence=await getClip('silence');
+    await Promise.all(Array.from({length:8},async()=>{
+      for(let id; id=ids.pop();){ clips.set(id,await getClip(id)); $('status').textContent='Збираю запис… '+Math.round(clips.size/total*100)+'%'; }
+    }));
+    const mix=joinClips(cards, clips, silence, AUDIO_BYTES_PER_SEC);
+    cues=mix.cues; cur=-1;
+    if(url) URL.revokeObjectURL(url);
+    url=URL.createObjectURL(new Blob(mix.parts,{type:'audio/mpeg'}));
+    $('audio').src=url; $('player').style.display='';
+    const d=new Date(), z=n=>String(n).padStart(2,'0');
+    $('save').href=url;
+    $('save').download=`francais-${opt.level==='all'?'B1-B2':opt.level}${opt.unit==='all'?'':'-U'+opt.unit}-${z(d.getDate())}.${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}.mp3`;
+    $('status').textContent=`Готово: ${Math.round(mix.seconds/60)} хв, карток: ${total}.`+(cards.length>p.length?' Карток менше, ніж треба на цей час, тому вони повторюються.':'');
+    showCue(0);
+    $('player').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }catch(e){
+    $('status').textContent=location.protocol==='file:'
+      ? 'Сторінку відкрито як файл, тому браузер не дає прочитати звук. Відкрий її на сайті або через локальний сервер.'
+      : 'Не вдалося завантажити звук. Перевір інтернет або чи працює сервер, і спробуй ще раз.';
+  }
+  busy=false; draw();
+};
+
+function showCue(t){
+  let i=cues.findIndex(c=>c.at>t+.05); i=(i<0?cues.length:i)-1; if(i<0) return;
+  const c=cues[i];
+  $('cueUa').textContent=t>=c.ua-.1?c.row[4]:'';
+  if(i===cur) return;
+  cur=i; $('cueFr').textContent=c.row[3];
+  if('mediaSession' in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:c.row[3], artist:c.row[4], album:'Français · Édito'});
+}
+$('audio').ontimeupdate=()=>showCue($('audio').currentTime);
+
+draw();
+</script>
+</body>
+</html>

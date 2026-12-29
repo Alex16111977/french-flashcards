@@ -28,7 +28,7 @@
 
   <div class="row" style="justify-content:space-between;margin-bottom:4px">
     <span class="eyebrow">Обери модуль</span>
-    <span class="eyebrow" style="color:var(--rule-2)">9 розділів</span>
+    <span class="eyebrow" style="color:var(--rule-2)">10 розділів</span>
   </div>
 
   <div class="modgrid" id="modules"></div>
@@ -85,6 +85,8 @@ const modules = [
     desc:'Слова, вирази, граматика й дієслова з підручника Édito B1 — UA · EN · DE.', cnt:()=>(typeof EDITO_WORDS!=='undefined'?EDITO_WORDS.length+' слів':'B1')},
   {href:'edito-b2.html',   num:'É',  title:'Édito B2',   tint:'sky',
     desc:'Наступний рівень: лексика, арго, готові формули, граматика й нові часи, зокрема passé simple.', cnt:()=>'12 юнітів'},
+  {href:'edito-listen.html', num:'♪', title:'Слухати', tint:'mint',
+    desc:'Запис для дороги зі слів, виразів і дієслів B1 та B2. Щоразу новий порядок.', cnt:()=>'15–60 хв'},
 ];
 
 document.getElementById('modules').innerHTML = modules.map(m=>`

@@ -1,0 +1,29 @@
+/* node tests/edito-listen.test.js */
+const fs=require('fs'), path=require('path'), assert=require('assert');
+const {loadDeck}=require('../tools/speech-text.js');
+const R=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
+const L=new Function(R('edito-audio.js')+R('edito-listen.js')+';return {AUDIO,AUDIO_BYTES_PER_SEC,listenPool,pickCards,joinClips}')();
+const bps=L.AUDIO_BYTES_PER_SEC, file=id=>path.join(__dirname,'..','audio',id+'.mp3');
+
+/* the catalogue matches the decks (otherwise run tools/build-audio.js again) */
+const want=[]; for(const l of ['B1','B2']){ const d=loadDeck(l); for(const k of ['w','x','v']) d[k].forEach(c=>want.push([l,k,c.unit??null,c.fr,c.ua])); }
+assert.deepStrictEqual(L.AUDIO.map(r=>r.slice(0,5)), want);
+/* every clip exists, has the listed size, and both parts start on an MP3 frame */
+const sync=(b,i)=>b[i]===0xFF && (b[i+1]&0xE0)===0xE0;
+for(const r of L.AUDIO){ const b=fs.readFileSync(file(r[5])); assert.equal(b.length,r[7],r[3]); assert(sync(b,0)&&sync(b,r[6]),r[3]); }
+
+const all=L.listenPool(L.AUDIO,{level:'all',unit:'all',kinds:new Set('wxv')});
+assert.equal(new Set(all.map(r=>r[3].toLowerCase())).size, all.length);
+assert.equal(new Set(all.map(r=>r[5])).size, all.length);
+const a=L.pickCards(all,900,bps), b=L.pickCards(all,900,bps);
+assert.notDeepStrictEqual(a,b,'order must change'); assert.equal(new Set(a).size,a.length);
+const u=L.listenPool(L.AUDIO,{level:'B2',unit:3,kinds:new Set('v')});
+assert(u.length && u.every(r=>r[0]==='B2'&&r[1]==='v'&&r[2]===3));
+const long=L.pickCards(u,3600,bps);
+assert(long.every((r,i)=>!i||r!==long[i-1]),'no card twice in a row');
+assert.deepStrictEqual(L.pickCards([],900,bps),[]);
+
+const mix=L.joinClips(a,new Map(a.map(r=>[r[5],new Uint8Array(fs.readFileSync(file(r[5])))])),new Uint8Array(fs.readFileSync(file('silence'))),bps);
+assert(mix.seconds>=890 && mix.seconds<930, 'length '+mix.seconds);
+if(process.argv[2]){ fs.writeFileSync(process.argv[2],Buffer.concat(mix.parts)); fs.writeFileSync(process.argv[2]+'.json',JSON.stringify({s:mix.seconds,cues:mix.cues.map(c=>[c.at,c.ua,c.row[3],c.row[4]])})); }
+console.log('ok:',L.AUDIO.length,'cards,',Math.round(mix.seconds),'s test recording');
