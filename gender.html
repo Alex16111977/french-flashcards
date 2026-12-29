@@ -37,6 +37,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="edito.js"></script>
 <script src="edito-content.js"></script>
 <script src="edito-data-4-12.js"></script>
@@ -46,6 +48,7 @@
 <script src="edito-cahier-expr.js"></script>
 <script src="edito-verbs-extra.js"></script>
 <script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
 <script src="edito-srs.js"></script>
 <script src="shared.js"></script>
 <script src="practice.js"></script>
@@ -62,7 +65,7 @@ let right = 0, total = 0;
 function count(ok){ total++; if(ok) right++; $('score').textContent = right + '/' + total; }
 const seen = new Map();
 [...baseCards(), ...B1.cards, ...B2.cards].filter(c => c.kind === 'w').forEach(c => {
-  const n = nounCard(c.fr); if(!n) return;
+  const n = nounCard(c.fr, c.g); if(!n) return;
   const k = n.noun.toLowerCase(), old = seen.get(k);
   if(!old) seen.set(k, {...n, ua: c.ua, at: [c]}); else { old.at.push(c); if(old.g !== n.g) old.both = true; }   // le poste / la poste
 });

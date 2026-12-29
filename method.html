@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Методичка</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Теорія · як учити дієслова</div>
+      <h1>Методичка <em>un verbe, tous les temps</em></h1>
+      <p class="lede">Головна ідея: береш одне дієслово й проводиш його через усі часи, замість того щоб учити час на сотні різних дієслів.</p>
+    </div>
+  </section>
+
+  <div class="method">
+  <section class="panel">
+    <h2>Один підхід: 10–15 хвилин</h2>
+    <ol>
+      <li>Вибери дієслово, яке часто потрібне. Почни із семи ключових: <span id="keys"></span>.</li>
+      <li>Прочитай уголос чотири ключові форми. З них виводиться майже все.</li>
+      <li>Склади п'ять речень про себе: зараз, учора, раніше, завтра, «я хотів би».</li>
+      <li>Пройди це дієслово у вправі на час і повтори його за розкладом нижче.</li>
+    </ol>
+  </section>
+
+  <section class="panel">
+    <h2>Чотири ключові форми</h2>
+    <div class="units wrap" id="pick" style="margin:10px 0"></div>
+    <div><table class="gtable"><thead><tr><th>Форма</th><th>Приклад</th><th>Що з неї виходить</th></tr></thead><tbody id="forms"></tbody></table></div>
+    <p style="margin-top:14px"><a class="btn" id="train" href="conj.html">Тренувати</a> <a class="btn ghost" id="open" href="verbs.html">Усі форми</a></p>
+  </section>
+
+  <section class="panel">
+    <h2>Порядок часів</h2>
+    <div><table class="gtable"><thead><tr><th>№</th><th>Час</th><th>Навіщо і як утворити</th></tr></thead><tbody id="order"></tbody></table></div>
+  </section>
+
+  <section class="panel">
+    <h2>Що потрібно на кожному рівні</h2>
+    <table class="gtable"><tbody>
+      <tr><td class="fr">A1</td><td>présent, futur proche, перші passé composé та impératif</td></tr>
+      <tr><td class="fr">A2</td><td>passé composé разом з imparfait, futur simple, ввічливе conditionnel (je voudrais)</td></tr>
+      <tr><td class="fr">B1</td><td>conditionnel présent, subjonctif présent, plus-que-parfait</td></tr>
+      <tr><td class="fr">B2</td><td>conditionnel passé, futur antérieur, subjonctif passé, упізнавати passé simple</td></tr>
+    </tbody></table>
+  </section>
+
+  <section class="panel">
+    <h2>Passé composé з être</h2>
+    <p>Це дієслова руху та зміни стану. Дієприкметник узгоджується з підметом: elle est parti<b>e</b>, ils sont parti<b>s</b>.</p>
+    <div class="units wrap" id="etre" style="margin:12px 0"></div>
+    <p class="sub">Також усі зворотні: je me suis levé(e). Якщо після monter, descendre, sortir, rentrer чи retourner стоїть прямий додаток, береться avoir: elle a monté les valises.</p>
+  </section>
+
+  <section class="panel">
+    <h2>Родини дієслів</h2>
+    <p class="sub">Вивчивши одне, отримуєш усю родину.</p>
+    <div id="families"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Типові помилки</h2>
+    <div id="errors"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Коли повторювати</h2>
+    <p>Через <b>1, 3, 7, 14 і 30</b> днів після першого разу. У розділах Édito цей розклад рахує сайт: натисни «Повторити». Форми, у яких були помилки, збираються в розділі <a href="mistakes.html">«Мої помилки»</a>.</p>
+  </section>
+
+  <section class="panel">
+    <h2>План на пів року</h2>
+    <table class="gtable"><tbody>
+      <tr><td class="fr">Місяць 1</td><td>7 ключових дієслів і 20 дієслів на -er: présent, futur proche</td></tr>
+      <tr><td class="fr">Місяць 2</td><td>Ті самі плюс дієслова з être: passé composé</td></tr>
+      <tr><td class="fr">Місяць 3</td><td>Родини venir, prendre, mettre: imparfait поруч із passé composé</td></tr>
+      <tr><td class="fr">Місяць 4</td><td>Дієслова рівня A2–B1: futur simple і conditionnel (спільна основа)</td></tr>
+      <tr><td class="fr">Місяць 5</td><td>Subjonctif після il faut que, je veux que; impératif</td></tr>
+      <tr><td class="fr">Місяць 6</td><td>Дієслова рівня B2, plus-que-parfait, повторення всіх помилок</td></tr>
+    </tbody></table>
+    <p class="sub" style="margin-top:10px">Темп: одне нове дієслово на день, п'ять днів на тиждень. У вихідні лише повторення.</p>
+  </section>
+  </div>
+</div>
+
+<script src="data-verbs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>
+renderChrome('method');
+const $ = id => document.getElementById(id), verb = fr => VERBS.find(v => v.fr === fr), link = fr => `<a class="chip" href="verbs.html#${encodeURIComponent(fr)}">${html(fr)}</a>`;
+$('keys').innerHTML = KEY_VERBS.map(k => `<a href="verbs.html#${encodeURIComponent(k)}"><b>${k}</b></a>`).join(', ');
+$('etre').innerHTML = [...WITH_ETRE].map(link).join('');
+$('families').innerHTML = Object.entries(VERB_FAMILIES).map(([k, f]) => `<div class="entry"><div><b>${html(k)}</b><div class="sub">${html(f.note)}</div><div class="units wrap" style="margin-top:8px">${f.verbs.map(link).join('')}</div></div></div>`).join('');
+const ORDER = [
+  ['présent', 'зараз, звичка', 'три групи: -er, -ir, -re; часті неправильні вчити напам\'ять'],
+  ['passé composé', 'завершена дія', 'avoir / être + participe passé'],
+  ['futur proche', 'скоро, намір', 'aller + інфінітив'],
+  ['imparfait', 'фон, звичка в минулому', 'основа nous + -ais, -ais, -ait, -ions, -iez, -aient'],
+  ['futur simple', 'майбутнє, обіцянка', 'інфінітив (без -e) + -ai, -as, -a, -ons, -ez, -ont'],
+  ['conditionnel présent', 'ввічливість, гіпотеза', 'основа futur + закінчення imparfait'],
+  ['subjonctif présent', 'необхідність, бажання, емоція', 'основа ils + -e, -es, -e, -ent; nous і vous як в imparfait'],
+  ['impératif', 'наказ, порада', 'présent без займенника; дієслова на -er гублять -s у tu'],
+  ['plus-que-parfait', 'раніше за інше минуле', 'imparfait від avoir / être + participe passé'],
+  ['conditionnel passé', 'жаль, нереальне минуле', 'conditionnel від avoir / être + participe passé'],
+];
+const ERRORS = [
+  ['Je suis parlé.', 'J\'ai parlé.', 'Parler утворює passé composé з avoir.'],
+  ['Je vais allé.', 'Je vais aller.', 'Після aller у futur proche стоїть інфінітив.'],
+  ['J\'ai allé au marché.', 'Je suis allé(e) au marché.', 'Aller завжди з être.'],
+  ['Vous disez, vous faisez.', 'Vous dites, vous faites.', 'Разом із vous êtes це три винятки у формі vous.'],
+  ['Si j\'aurais le temps…', 'Si j\'avais le temps…', 'Після si немає conditionnel.'],
+  ['Il faut que je vais.', 'Il faut que j\'aille.', 'Після il faut que потрібен subjonctif.'],
+  ['Nous mangons.', 'Nous mangeons.', 'Літера e зберігає звук [ʒ] перед o.'],
+];
+$('errors').innerHTML = ERRORS.map(([no, ok, why]) => `<div class="entry"><div><s class="sub">${html(no)}</s> → <b>${html(ok)}</b><div class="sub">${html(why)}</div></div><button class="ctrl sm sp" data-say="${html(cardVoice(ok))}" title="Прослухати" aria-label="Прослухати">🔊</button></div>`).join('');
+$('errors').onclick = e => { const b = e.target.closest('[data-say]'); if(b) speakFR(b.dataset.say); };
+let v = 'faire';
+function draw(){
+  const c = verb(v).conj, k = keyForms(verb(v));
+  chipRow($('pick'), KEY_VERBS.map(x => [x, x]), x => x === v, x => { v = x; draw(); });
+  $('forms').innerHTML = [['Інфінітив', k[0], 'futur proche: ' + c['futur proche'][0]], ['Nous у présent', k[1], 'imparfait: ' + c.imparfait[0] + (['être'].includes(v) ? ' (виняток: основа ét-)' : '')],
+    ['Passé composé', k[2], 'plus-que-parfait: ' + c['plus-que-parfait'][0]], ['Futur simple', k[3], 'conditionnel: ' + c['conditionnel présent'][0]]]
+    .map(r => `<tr><td>${r[0]}</td><td class="fr">${html(r[1])}</td><td>${html(r[2])}</td></tr>`).join('');
+  $('order').innerHTML = ORDER.map(([t, why, how], i) => `<tr><td class="mono">${i + 1}</td><td><b>${t}</b><div class="sub">${html(c[t].filter(isForm)[0] || 'немає')}</div></td><td>${html(why)}<div class="sub">${html(how)}</div></td></tr>`).join('');
+  $('train').href = 'conj.html?v=' + encodeURIComponent(v); $('train').textContent = `Тренувати ${v} в усіх часах`; $('open').href = 'verbs.html#' + encodeURIComponent(v);
+}
+draw();
+</script>
+</body>
+</html>

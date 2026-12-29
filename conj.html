@@ -40,6 +40,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="edito.js"></script>
 <script src="edito-content.js"></script>
 <script src="edito-data-4-12.js"></script>
@@ -49,6 +51,7 @@
 <script src="edito-cahier-expr.js"></script>
 <script src="edito-verbs-extra.js"></script>
 <script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
 <script src="edito-srs.js"></script>
 <script src="shared.js"></script>
 <script src="practice.js"></script>
@@ -61,12 +64,15 @@
 <script>
 renderChrome('conj');
 const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units}, ROUND = 20;
-const VERBS_ALL = [...B1.cards, ...B2.cards].filter(c => c.kind === 'v'), TENSES = [...new Set(VERBS_ALL.flatMap(v => Object.keys(v.conj)))];
+const BASE = baseCards().filter(c => c.kind === 'v'), ONE = BASE.find(c => c.fr === new URLSearchParams(location.search).get('v'));
+const VERBS_ALL = [...B1.cards, ...B2.cards, ...BASE].filter(c => c.kind === 'v'), TENSES = [...new Set(VERBS_ALL.flatMap(v => Object.keys(v.conj)))];
 const KEY = 'fr.conj', set = {tenses: ['présent', 'passé composé', 'imparfait'], limit: 10}, f = {level: 'key', unit: 'all'};
 try{ Object.assign(set, JSON.parse(localStorage.getItem(KEY) || '{}')); }catch(e){}
+/* conj.html?v=faire: one verb in all its tenses */
+if(ONE){ LEVEL_NAME.one = 'Лише ' + ONE.fr; f.level = 'one'; set.tenses = Object.keys(ONE.conj).filter(t => ONE.conj[t].some(isForm)); }
 let q = null, n = 0, right = 0, done = true, timer = 0, auto = 0, wrong = [], bag = [];
 
-const verbs = () => VERBS_ALL.filter(v => f.level === 'key' ? v.level === 'B2' && v.unit === 0 : inFilter(v, f));
+const verbs = () => f.level === 'one' ? [ONE] : VERBS_ALL.filter(v => f.level === 'key' ? v.level === 'B2' && v.unit === 0 : inFilter(v, f));
 const usable = () => set.tenses.filter(t => verbs().some(v => (v.conj[t] || []).some(isForm)));
 function draw(){
   chipRow($('tenses'), TENSES.map(t => [t, t]), t => set.tenses.includes(t), t => { set.tenses = set.tenses.includes(t) ? set.tenses.filter(x => x !== t) : [...set.tenses, t]; keep(); });
@@ -74,7 +80,7 @@ function draw(){
   const ok = usable().length; $('start').disabled = !ok; $('start').style.opacity = ok ? '' : .4;
   $('info').textContent = ok ? `дієслів: ${verbs().length}, запитань: ${ROUND}` : set.tenses.length ? 'У цих дієслів немає обраного часу.' : 'Обери хоча б один час.';
 }
-const keep = () => { localStorage.setItem(KEY, JSON.stringify(set)); draw(); };
+const keep = () => { if(!ONE) localStorage.setItem(KEY, JSON.stringify(set)); draw(); };
 
 /* first the tense, then the verb, so that every chosen tense comes up equally often */
 function question(){
@@ -115,7 +121,7 @@ function finish(){
     + '<p class="sub">Ці форми чекають у розділі <a href="mistakes.html" style="text-decoration:underline">«Мої помилки»</a>.</p>' : '<p class="sub">Без жодної помилки!</p>');
 }
 accentBar($('accents'), $('input'));
-levelBar($('levels'), $('units'), ['key', 'B1', 'B2', 'all'], UNITS, f, draw);
+levelBar($('levels'), $('units'), [...(ONE ? ['one'] : []), 'key', 'A', 'B1', 'B2', 'all'], UNITS, f, draw);
 draw();
 </script>
 </body>

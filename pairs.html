@@ -22,7 +22,7 @@
     <div class="pairs" id="list"></div>
   </div>
   <div class="panel" id="test" style="display:none">
-    <div class="qstem"><div class="q" id="ask"></div><div class="sentence" id="main"></div></div>
+    <div class="qstem"><div class="q" id="ask"></div><div class="sentence" id="main"></div><div class="sub" id="ua" style="margin-top:8px"></div></div>
     <div class="qopts" id="opts"></div>
     <div id="result" class="result" role="status" style="text-align:center"></div>
     <div style="text-align:center"><button class="btn" id="next" style="display:none">Далі</button></div>
@@ -49,7 +49,7 @@ function next(){
   q = round.next(); if(!q) return finish(); done = false;
   const [before, after] = q.text.split('___'), options = shuffle([q.right, q.wrong]);
   $('ask').textContent = 'залишилось: ' + (round.left() + 1); $('main').innerHTML = html(before) + '<span class="gap">……</span>' + html(after);
-  $('result').innerHTML = ''; $('next').style.display = 'none'; $('score').textContent = right + '/' + total;
+  $('ua').textContent = q.ua; $('result').innerHTML = ''; $('next').style.display = 'none'; $('score').textContent = right + '/' + total;
   $('opts').innerHTML = options.map(o => `<button class="qopt">${html(o)}</button>`).join('');
   $('opts').querySelectorAll('.qopt').forEach((b, i) => b.onclick = () => {
     if(done) return; done = true; const ok = options[i] === q.right, p = q.pair; total++; if(ok) right++; else round.again(q);

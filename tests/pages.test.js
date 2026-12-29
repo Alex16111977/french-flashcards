@@ -1,0 +1,10 @@
+/* node tests/pages.test.js: every page loads files that exist, and no name is declared twice */
+const fs=require('fs'), path=require('path'), assert=require('assert'), ROOT=path.join(__dirname,'..');
+const R=f=>fs.readFileSync(path.join(ROOT,f),'utf8'), pages=fs.readdirSync(ROOT).filter(f=>/\.html$/.test(f)&&f!=='index.old.html');
+for(const p of pages){
+  const parts=[...R(p).matchAll(/<script(?: src="([^"]+)")?>([^]*?)<\/script>/g)].map(m=>m[1]?(assert(fs.existsSync(path.join(ROOT,m[1])),p+': '+m[1]),[m[1],R(m[1])]):[p,m[2]]);
+  try{ new Function('return (async()=>{'+parts.map(x=>x[1]).join('\n;')+'\n})'); }catch(e){ assert.fail(p+': '+e.message); }
+  const seen=new Map(); for(const [f,src] of parts) for(const m of src.matchAll(/^function (\w+)/gm)){ assert(!seen.has(m[1])||seen.get(m[1])===f,`${p}: ${m[1]} in ${seen.get(m[1])} and ${f}`); seen.set(m[1],f); }
+}
+const links=[...R('shared.js').matchAll(/href:'([^']+)'/g)].map(m=>m[1]); links.forEach(l=>assert(pages.includes(l),l)); pages.forEach(p=>assert(links.includes(p),'not in the menu: '+p));
+console.log('ok:',pages.length,'pages');

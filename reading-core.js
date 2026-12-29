@@ -29,7 +29,7 @@ function makeGlosser(cards){
   cards.forEach(c => {
     if(!exact.has(c.level + c.fr)) exact.set(c.level + c.fr, c);
     if(c.kind === 'w'){
-      const n = nounCard(c.fr); add(n ? n.noun : spoken(c.fr).replace(/^(le |la |l'|les )/, ''), c);
+      const n = nounCard(c.fr, c.g); add(n ? n.noun : spoken(c.fr).replace(/^(le |la |l'|les )/, ''), c);
       const f = c.fr.match(/^([^\s(]+)\((e|ne|te|le)\)$/); if(f) add(f[1] + f[2], c);
     }
     if(c.kind === 'v' && c.conj){

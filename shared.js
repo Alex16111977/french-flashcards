@@ -9,6 +9,7 @@ const PAGES = [
   {id:'edito-listen', href:'edito-listen.html', label:'Слухати', ic:'♪', tint:'mint', sec:'У дорозі'},
   {id:'dictation', href:'dictation.html', label:'Диктант',     ic:'✎', tint:'sky',    sec:'Тренування'},
   {id:'gaps',      href:'gaps.html',      label:'Пропуски',    ic:'…', tint:'butter', sec:'Тренування'},
+  {id:'exercises', href:'exercises.html', label:'Вправи',      ic:'✓', tint:'mint',   sec:'Тренування'},
   {id:'gender',    href:'gender.html',    label:'Le чи la',    ic:'L', tint:'blush',  sec:'Тренування'},
   {id:'conj',      href:'conj.html',      label:'Дієвідміна на час', ic:'⏱', tint:'mint', sec:'Тренування'},
   {id:'pairs',     href:'pairs.html',     label:'Схожі слова', ic:'≈', tint:'lilac',  sec:'Тренування'},
@@ -18,6 +19,7 @@ const PAGES = [
   {id:'phrases',   href:'phrases.html',   label:'Фрази',       ic:'03', tint:'peach',  sec:'Словник'},
   {id:'dialogues', href:'dialogues.html', label:'Діалоги',     ic:'04', tint:'sky',    sec:'Словник'},
   {id:'verbs',     href:'verbs.html',     label:'Дієслова',    ic:'05', tint:'butter', sec:'Теорія'},
+  {id:'method',    href:'method.html',    label:'Методичка',   ic:'M', tint:'peach',  sec:'Теорія'},
   {id:'grammar',   href:'grammar.html',   label:'Граматика',   ic:'06', tint:'lilac',  sec:'Теорія'},
   {id:'datetime',  href:'datetime.html',  label:'Час і дата',  ic:'07', tint:'mint',   sec:'Теорія'},
   {id:'edito',        href:'edito.html',            label:'Огляд',        ic:'É', tint:'peach',  sec:'Édito B1'},
@@ -124,6 +126,9 @@ function speakFR(text, rate, onEnd){
     }catch(e){ silent(); }
   });
 }
+
+/* card text → what to read aloud: "l'œuf (m.)" → l'œuf, "le client / la cliente" → le client, la cliente */
+const cardVoice = fr => fr.replace(/\s*\([mf]\.?(?:\s*pl\.?|\/f\.?)?\)/g, '').replace(/([a-zà-ÿœ])\((?:e|ne|le|te|re|fe)\)/g, '$1').replace(/[()]/g, '').replace(/\s*[=≠\/]\s*/g, ', ').replace(/^le, la /, 'le ').trim();
 
 function toast(msg){
   let t = document.getElementById('toast');

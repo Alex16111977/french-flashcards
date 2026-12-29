@@ -29,6 +29,8 @@
       <button class="chip" data-lvl="A2">A2</button>
       <button class="chip" data-lvl="B1">B1</button>
       <button class="chip" data-lvl="B2">B2</button>
+      <button class="chip" data-lvl="Édito A1">Édito A1</button>
+      <button class="chip" data-lvl="Édito A2">Édito A2</button>
     </div>
     <div style="flex:1"></div>
     <div class="levels" id="modes">
@@ -58,6 +60,9 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
+<script src="edito-srs.js"></script>
 <script src="shared.js"></script>
 <script>
 renderChrome('quiz');
@@ -71,7 +76,9 @@ function next(){
   answered=false;
   const p = pool();
   const correct = pick(p);
-  const distract = shuffle(p.filter(x=>x.fr!==correct.fr)).slice(0,3);
+  // four different translations, or two answers would be right
+  const seen = new Set([correct.ua]);
+  const distract = shuffle(p).filter(x=>x.fr!==correct.fr && !seen.has(x.ua) && seen.add(x.ua)).slice(0,3);
   const opts = shuffle([correct,...distract]);
   q = {correct, opts};
   render();
@@ -107,10 +114,10 @@ function render(){
     const inp=document.getElementById('tin');inp.focus();
     inp.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('chk').click()});
     document.getElementById('chk').onclick=()=>{
-      const ans = inp.value.trim().toLowerCase();
-      const target = q.correct.fr.toLowerCase().replace(/\(.+?\)/g,'').trim();
-      const alt = target.replace(/^(le |la |les |un |une |des |l'|l')/,'');
-      const ok = ans===target || ans===alt || ans.replace(/^(le |la |les |un |une |des |l'|l')/,'')===alt;
+      const same = pool().filter(x=>x.ua===q.correct.ua).flatMap(x=>answerVariants(x.fr));   // any word with this translation
+      const ans = normAnswer(inp.value), bareArt = t=>t.replace(/^(le |la |les |un |une |des |l')/,'');
+      if(!ans) return;
+      const ok = same.some(v=>v===ans || bareArt(v)===bareArt(ans));
       inp.classList.add(ok?'ok':'no');
       document.getElementById('typeFb').innerHTML = ok ? `<span style="color:var(--sage)">✓ точно — ${q.correct.fr}</span>` : `<span style="color:var(--claret)">✗ правильно: <b>${q.correct.fr}</b></span>`;
       score(ok);
@@ -119,8 +126,8 @@ function render(){
     lbl.textContent = 'послухай і обери';
     w.textContent = '🔊';
     play.style.display = 'inline-flex';
-    play.onclick = ()=>speakFR(q.correct.fr);
-    setTimeout(()=>speakFR(q.correct.fr),300);
+    play.onclick = ()=>speakFR(cardVoice(q.correct.fr));
+    setTimeout(()=>speakFR(cardVoice(q.correct.fr)),300);
     opts.className='qopts';
     opts.innerHTML = q.opts.map((o,i)=>`<button class="qopt" data-fr="${o.fr}"><span class="k">${'ABCD'[i]}</span><span class="serif" style="color:var(--claret)">${o.fr}</span></button>`).join('');
     bindMC();

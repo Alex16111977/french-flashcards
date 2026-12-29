@@ -24,6 +24,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="edito.js"></script>
 <script src="edito-content.js"></script>
 <script src="edito-data-4-12.js"></script>
@@ -33,6 +35,7 @@
 <script src="edito-cahier-expr.js"></script>
 <script src="edito-verbs-extra.js"></script>
 <script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
 <script src="edito-srs.js"></script>
 <script src="shared.js"></script>
 <script src="practice.js"></script>
@@ -42,6 +45,7 @@
 <script src="edito-b2-expr.js"></script>
 <script src="edito-b2-verbs.js"></script>
 <script>const B2 = takeDeck('B2');</script>
+<script src="examples-ua.js"></script>
 <script>
 renderChrome('search');
 const $ = id => document.getElementById(id), INDEX = buildIndex([...baseCards(), ...B1.cards, ...B2.cards]);
@@ -50,12 +54,12 @@ $('nAll').textContent = INDEX.length;
 let found = [], shown = 0;
 const where = c => c.level === 'A' ? [c.sub || 'A1–B2', c.theme].filter(Boolean).join(' · ') : c.level + (c.unit ? ' · U' + c.unit + ' ' + UNITS[c.level][c.unit] : '');
 function row(r, i){
-  const c = r.cards[0], uniq = k => [...new Set(r.cards.map(x => x[k]).filter(Boolean))].join('; '), ex = r.cards.map(x => x.example).find(Boolean);
+  const c = r.cards.find(x => x.kind === 'v') || r.cards[0], uniq = k => [...new Set(r.cards.map(x => x[k]).filter(Boolean))].join('; '), exCard = r.cards.find(x => x.example), ex = exCard && exCard.example, exUa = ex && (exCard.exampleUa || exampleUa(ex));
   return `<div class="found"><button class="ctrl sm sp" data-i="${i}" title="Прослухати" aria-label="Прослухати">🔊</button><div>
     <div class="fr">${html(c.fr)}${r.form ? ` <span class="sub">${html(r.form[0])} · ${html(r.form[1])}</span>` : ''}</div>
     <div>${html(uniq('ua'))}</div>
     ${uniq('en') || uniq('de') ? `<div class="sub">${html([uniq('en'), uniq('de')].filter(Boolean).join(' · '))}</div>` : ''}
-    ${ex ? `<div class="sub"><i>${html(ex)}</i></div>` : ''}
+    ${ex ? `<div class="sub"><i>${html(ex)}</i>${exUa ? ' · ' + html(exUa) : ''}</div>` : ''}
     <div class="mono">${KIND[c.kind]} · ${html([...new Set(r.cards.map(where))].join(' | '))}</div></div></div>`;
 }
 function more(){

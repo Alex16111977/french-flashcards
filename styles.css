@@ -529,3 +529,19 @@ button{font:inherit;color:inherit}
   border-radius:var(--radius);box-shadow:var(--shadow-hi);padding:14px 16px;display:flex;gap:14px;align-items:center}
 .gloss>div{flex:1;min-width:0;overflow-wrap:anywhere}
 .gloss .ctrl{flex:none}
+.story .tr{display:none;font-size:16px;line-height:1.6;color:var(--ink-2);border-left:3px solid var(--rule-2);padding-left:14px;margin:-8px 0 24px}
+.story.with-ua .tr{display:block}
+.story .tr .on{background:var(--pastel-butter);border-radius:3px}
+
+/* exercises, method, verbs */
+.qopt.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
+.method{display:flex;flex-direction:column;gap:14px}
+.method ol{padding-left:22px;line-height:1.8}
+.method .panel a:not(.btn):not(.chip){text-decoration:underline}
+.vname{min-width:0;overflow-wrap:anywhere}
+.vname:hover b{color:var(--accent)}
+.qopts.duo{grid-template-columns:1fr 1fr;max-width:760px}
+.qopts.duo .qopt{padding-left:12px;padding-right:12px;overflow-wrap:anywhere;min-width:0}
+.levels{flex-wrap:wrap}
+.method .gtable{display:table;white-space:normal}
+.method .gtable th,.method .gtable td{padding:9px 10px;vertical-align:top}

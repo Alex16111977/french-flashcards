@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Вправи</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Тренування · за темами підручника</div>
+      <h1>Вправи <em>exercices</em></h1>
+      <p class="lede">Завдання до сторінок зі словами Édito: пропуски, загадки, «зайве слово» та пари.</p>
+    </div>
+    <div class="meta"><span>рахунок</span><b id="score">0/0</b></div>
+  </section>
+  <div id="overview">
+    <div class="units wrap" id="levels"></div>
+    <div class="lgroup" style="margin-top:12px"><span class="kicker">Як відповідати</span><div class="units wrap" id="modes"></div></div>
+    <div class="pairs" id="list"></div>
+  </div>
+  <div class="panel" id="test" style="display:none">
+    <div class="qstem"><div class="q" id="ask"></div><div class="sentence" id="main"></div><div class="sub" id="ua"></div></div>
+    <div class="qopts" id="opts"></div>
+    <form id="form" class="answer">
+      <input class="tinput" id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="напиши французькою…" aria-label="Відповідь">
+      <div id="accents"></div>
+      <button class="btn" type="submit" id="go">Перевірити</button>
+    </form>
+    <div id="result" class="result" role="status" style="text-align:center"></div>
+    <div class="hearbtns"><button class="ctrl sp" id="play" title="Прослухати" aria-label="Прослухати" style="display:none">🔊</button><button class="btn" id="next" style="display:none">Далі</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="chip" id="stop">Завершити</button></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script src="exercises-data.js"></script>
+<script src="exercises-core.js"></script>
+<script>
+renderChrome('exercises');
+const $ = id => document.getElementById(id), KEY = 'fr.exercises';
+const SETS = exerciseSets(EXERCISES, baseCards(), B1.cards), saved = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } };
+const store = saved(); let level = store.level || 'A2', mode = store.mode || 'pick', set = null, round = null, q = null, done = false, right = 0, total = 0, wrong = [];
+const keep = x => localStorage.setItem(KEY, JSON.stringify({...saved(), ...x}));
+const ASK = {g: 'яке слово пропущено?', d: 'про що йдеться?', x: 'яке слово зайве?', p: 'з\'єднай пари'};
+
+function draw(){
+  chipRow($('levels'), ['A1', 'A2', 'B1'].map(l => [l, `Édito ${l} · ${SETS.filter(s => s.level === l).length}`]), l => l === level, l => { level = l; keep({level}); draw(); });
+  chipRow($('modes'), [['pick', 'Вибирати слово'], ['type', 'Писати самому']], m => m === mode, m => { mode = m; keep({mode}); draw(); });
+  const best = saved().best || {}, list = SETS.filter(s => s.level === level);
+  $('list').innerHTML = list.map((s, i) => `<div class="panel"><span class="kicker">${s.unit ? 'Юніт ' + s.unit : 'Словник'}</span><h3>${html(s.title)}</h3>
+    <div class="sub">${s.items.length ? `завдань: ${s.items.length} + пари` : 'пари слів'}${best[s.id] === undefined ? '' : ` · найкраще: ${best[s.id]}%`}</div><button class="chip" data-i="${i}">Почати</button></div>`).join('');
+  $('list').querySelectorAll('[data-i]').forEach(b => b.onclick = () => start(list[b.dataset.i]));
+}
+function show(on){ $('test').style.display = on ? '' : 'none'; $('overview').style.display = on ? 'none' : ''; window.scrollTo(0, 0); }
+function start(s){
+  set = s; right = total = 0; wrong = []; score();
+  const by = k => shuffle(s.items.filter(x => x.kind === k)), queue = [...by('g'), ...by('d'), ...by('x'), ...pairSets(s.cards, shuffle, s.items.length ? 1 : 3)];
+  round = {next: () => queue.shift() || null, again: x => { const k = queue.findIndex(y => y.kind !== x.kind); queue.splice(k < 0 ? queue.length : k, 0, x); }};
+  $('stop').textContent = 'Завершити'; show(true); next();
+}
+const score = () => $('score').textContent = right + '/' + total;
+function count(ok, item, text){ if(item.tried) return; total++; if(ok) right++; else wrong.push(text); score(); }
+function next(){
+  q = round.next(); if(!q) return finish(); done = false;
+  $('ask').textContent = `${set.title} · ${ASK[q.kind]}`; $('result').innerHTML = ''; $('next').style.display = $('play').style.display = 'none';
+  $('main').innerHTML = q.kind === 'g' ? html(q.before) + '<span class="gap">……</span>' + html(q.after) : q.kind === 'd' ? html(q.text) : '';
+  $('ua').textContent = q.kind === 'g' ? q.ua : '';
+  const typing = mode === 'type' && (q.kind === 'g' || q.kind === 'd');
+  $('form').style.display = typing ? '' : 'none'; $('opts').style.display = typing ? 'none' : ''; $('opts').classList.toggle('duo', q.kind === 'p');
+  if(typing){ const i = $('input'); i.value = ''; i.readOnly = false; i.className = 'tinput'; $('go').style.display = ''; i.focus(); return; }
+  if(q.kind === 'p') return pairs();
+  const options = shuffle(q.kind === 'd' ? [q.answer, ...shuffle(q.others).slice(0, 3)] : q.options);
+  $('opts').innerHTML = options.map(o => `<button class="qopt">${html(o)}</button>`).join('');
+  const all = [...$('opts').children];
+  all.forEach((b, i) => b.onclick = () => { if(done) return; const ok = options[i] === q.answer;
+    all.forEach((z, k) => { z.classList.add('dis'); if(options[k] === q.answer) z.classList.add('ok'); }); if(!ok) b.classList.add('no'); answered(ok ? 'ok' : 'no'); });
+}
+$('form').onsubmit = e => {
+  e.preventDefault(); if(done) return next(); const typed = $('input').value.trim(); if(!typed) return;
+  const res = bestCheck(typed, answerWays(q.answer)); $('input').readOnly = true; $('go').style.display = 'none'; $('input').classList.add(res === 'ok' ? 'ok' : 'no'); answered(res);
+};
+function answered(res){
+  done = true; const ok = res === 'ok', say = q.kind === 'g' ? q.before + q.answer + q.after : q.answer;
+  count(ok, q, q.kind === 'g' ? say : q.answer); Streak.mark();
+  if(q.card && !q.tried && res !== 'accent' && q.kind !== 'x') gradeCard(q.card, ok);
+  if(!ok){ q.tried = true; round.again(q); }
+  if(q.kind === 'g') $('main').innerHTML = html(q.before) + `<span class="gap done">${html(q.answer)}</span>` + html(q.after);
+  $('result').innerHTML = (ok ? '✓ правильно' : (res === 'accent' ? 'Майже! Помилка лише в акцентах. ' : '✗ ') + `<b>${html(q.answer)}</b>`)
+    + (q.why ? `<div class="sub">${html(q.why)}</div>` : q.card ? `<div class="sub">${html(q.card.fr)}: ${html(q.card.ua)}</div>` : '');
+  $('play').style.display = q.kind === 'x' ? 'none' : ''; $('play').onclick = () => speakFR(cardVoice(say)); $('next').style.display = ''; $('next').focus();
+}
+function pairs(){
+  const L = shuffle(q.list), R = shuffle(q.list), miss = new Set(); let a = null, b = null, left = q.list.length;
+  $('opts').innerHTML = L.map((c, i) => `<button class="qopt" data-l="${i}">${html(c.fr)}</button><button class="qopt" data-r="${i}">${html(R[i].ua)}</button>`).join('');
+  const mark = (x, on) => x && x.classList.toggle('sel', on);
+  $('opts').querySelectorAll('.qopt').forEach(x => x.onclick = () => {
+    if(x.classList.contains('ok')) return;
+    if(x.dataset.l !== undefined){ mark(a, false); a = x; } else { mark(b, false); b = x; } mark(x, true);
+    if(!a || !b) return;
+    const c = L[a.dataset.l], ok = c === R[b.dataset.r], [p, r] = [a, b]; a = b = null; [p, r].forEach(z => mark(z, false));
+    if(ok){ [p, r].forEach(z => z.classList.add('ok', 'dis')); count(!miss.has(c), {}, `${c.fr} — ${c.ua}`); if(!miss.has(c)) Mistakes.mark({t: 'word', level: c.level, kind: c.kind, fr: c.fr}, true); if(!--left){ done = true; Streak.mark(); $('result').textContent = '✓ усі пари з\'єднано'; $('next').style.display = ''; $('next').focus(); } }
+    else { if(!miss.has(c)){ miss.add(c); Mistakes.mark({t: 'word', level: c.level, kind: c.kind, fr: c.fr}, false); } [p, r].forEach(z => { z.classList.add('no'); setTimeout(() => z.classList.remove('no'), 600); }); }
+  });
+}
+$('next').onclick = next; $('stop').onclick = () => { stopVoice(); show(false); draw(); };
+function finish(){
+  const pc = total ? Math.round(right / total * 100) : 0, best = saved().best || {}; keep({best: {...best, [set.id]: Math.max(pc, best[set.id] || 0)}});
+  $('stop').textContent = 'До списку тем'; q = null; done = true; ['form', 'play', 'next'].forEach(i => $(i).style.display = 'none'); $('opts').style.display = 'none';
+  $('ask').textContent = set.title; $('main').textContent = `Правильно з першого разу: ${right} із ${total}`; $('ua').textContent = '';
+  $('result').innerHTML = wrong.length ? '<div class="kicker">Повтори</div>' + wrong.map(w => `<div>${html(w)}</div>`).join('') : 'Без жодної помилки!';
+}
+accentBar($('accents'), $('input'));
+draw();
+</script>
+</body>
+</html>

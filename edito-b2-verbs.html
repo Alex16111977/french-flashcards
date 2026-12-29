@@ -47,7 +47,7 @@
         <div class="lbl" id="backInf">—</div>
         <div class="vb-tenses" id="tenses"></div>
         <div class="vb-grid" id="grid"></div>
-        <div class="vb-cap" id="ex"></div>
+        <div class="vb-cap" id="ex"></div><div class="sub" id="exUa"></div>
       </div>
     </div>
   </div>
@@ -70,6 +70,7 @@
 <script src="edito-b2-grammar.js"></script>
 <script src="edito-b2-verbs.js"></script>
 <script src="edito-srs.js"></script>
+<script src="examples-ua.js"></script>
 <script src="shared.js"></script>
 <script>
 renderChrome('edito-b2-verbs');
@@ -128,6 +129,7 @@ function render(){
   document.getElementById('de').textContent=v.de;
   document.getElementById('backInf').textContent=v.fr+' · '+v.ua;
   document.getElementById('ex').textContent=v.example?'« '+v.example+' »':'';
+  document.getElementById('exUa').textContent=exampleUa(v.example);
   document.getElementById('pos').textContent=(i+1)+'/'+n;
   document.getElementById('progBar').style.width=((i+1)/n*100)+'%';
   document.getElementById('inner').classList.remove('flip');

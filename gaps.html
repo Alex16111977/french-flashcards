@@ -39,6 +39,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="edito.js"></script>
 <script src="edito-content.js"></script>
 <script src="edito-data-4-12.js"></script>
@@ -48,6 +50,7 @@
 <script src="edito-cahier-expr.js"></script>
 <script src="edito-verbs-extra.js"></script>
 <script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
 <script src="edito-srs.js"></script>
 <script src="shared.js"></script>
 <script src="practice.js"></script>
@@ -57,6 +60,7 @@
 <script src="edito-b2-expr.js"></script>
 <script src="edito-b2-verbs.js"></script>
 <script>const B2 = takeDeck('B2');</script>
+<script src="examples-ua.js"></script>
 <script>
 renderChrome('gaps');
 const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units};
@@ -64,8 +68,8 @@ let right = 0, total = 0;
 function count(ok){ total++; if(ok) right++; $('score').textContent = right + '/' + total; }
 const EDITO = [...B1.cards, ...B2.cards], BASE = baseCards();
 const ITEMS = {
-  v: EDITO.filter(c => c.kind === 'v').map(verbGap).filter(Boolean),
-  w: wordGaps([...BASE, ...EDITO], [...EDITO.filter(c => c.kind === 'v' && c.example).map(c => ({fr: c.example})),
+  v: [...BASE.flatMap(c => (c.examples || []).map(([example, exampleUa]) => ({...c, example, exampleUa}))), ...EDITO.filter(c => c.kind === 'v')].map(verbGap).filter(Boolean),
+  w: wordGaps([...BASE, ...EDITO], [...EDITO.filter(c => c.kind === 'v' && c.example).map(c => ({fr: c.example, ua: exampleUa(c.example)})),
        ...[...BASE, ...EDITO].filter(c => c.kind === 'x' && /[.!?]$/.test(c.fr))]),
 };
 const f = {level: 'all', unit: 'all'};
@@ -75,7 +79,7 @@ let mode = 'v', round = null, item = null, checked = false;
 function start(){
   chipRow($('modes'), [['v', `Дієслова · ${ITEMS.v.length}`], ['w', `Слова · ${ITEMS.w.length}`]], v => v === mode, v => { mode = v; start(); });
   $('levels').style.display = mode === 'v' ? '' : 'none';
-  $('units').style.display = mode === 'v' && f.level !== 'all' ? '' : 'none';
+  $('units').style.display = mode === 'v' && ['B1', 'B2'].includes(f.level) ? '' : 'none';
   round = makeRound(mode === 'v' ? ITEMS.v.filter(g => inFilter(g.card, f)) : ITEMS.w); next(false);
 }
 function next(focus = true){
@@ -86,7 +90,7 @@ function next(focus = true){
   const c = item.card;
   $('ask').textContent = mode === 'v' ? 'постав дієслово в потрібну форму' : 'встав слово';
   $('sentence').innerHTML = html(item.before) + '<span class="gap">……</span>' + html(item.after);
-  $('clue').innerHTML = mode === 'v' ? `<b>${html(c.fr)}</b> · ${html(c.ua)}<br>${html(item.tenses.join(' або '))}`
+  $('clue').innerHTML = mode === 'v' ? `<b>${html(c.fr)}</b> · ${html(c.ua)}<br>${html(item.tenses.join(' або '))}<br>${html(c.exampleUa || exampleUa(c.example))}`
     : `<b>${html(item.meaning || c.ua)}</b><br>перша літера «${html(item.answer[0].toLowerCase())}», літер: ${item.answer.length}` + (item.ua ? `<br>${html(item.ua)}` : '');
   if(focus) $('input').focus();
 }
@@ -110,7 +114,7 @@ $('form').onsubmit = e => {
   if(res !== 'accent' && !item.meaning) gradeCard(c, res === 'ok', !!form);
 };
 accentBar($('accents'), $('input'));
-levelBar($('levels'), $('units'), ['all', 'B1', 'B2'], UNITS, f, start);
+levelBar($('levels'), $('units'), ['all', 'A', 'B1', 'B2'], UNITS, f, start);
 start();
 </script>
 </body>

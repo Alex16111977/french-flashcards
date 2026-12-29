@@ -35,6 +35,7 @@
   <div class="panel">
     <div class="lgroup"><span class="kicker">Рівень</span><div class="units" id="levels"></div></div>
     <div class="lgroup" id="unitGroup"><span class="kicker">Юніт</span><div class="units" id="units"></div></div>
+    <div class="lgroup" id="themeGroup"><span class="kicker">Тема слів</span><div class="units wrap" id="themes"></div><p class="note" id="themeNote"></p></div>
     <div class="lgroup"><span class="kicker">Що слухати</span><div class="units" id="kinds"></div></div>
     <div class="lgroup"><span class="kicker">Які картки</span><div class="units" id="source"></div><p class="note" id="weakNote"></p></div>
     <div class="lgroup"><span class="kicker">Режим</span><div class="units" id="order"></div><p class="note" id="orderNote"></p></div>
@@ -46,6 +47,8 @@
   </div>
 
   <div class="panel" id="player" style="display:none">
+    <div class="kicker" id="madeName"></div>
+    <p class="note" id="stale" role="status"></p>
     <div id="cueFr"></div>
     <div id="cueUa"></div>
     <audio id="audio" controls preload="auto"></audio>
@@ -68,7 +71,7 @@
 renderChrome('edito-listen');
 const $=id=>document.getElementById(id);
 const KINDS={w:'Слова', x:'Вирази', v:'Дієслова'};
-const opt={level:'all', unit:'all', kinds:new Set(['w','x','v']), min:30, source:'all'};
+const opt={level:'all', unit:'all', themes:new Set(), kinds:new Set(['w','x','v']), min:30, source:'all'};
 const STYLE_KEY='edito.listen.style', style={order:'fr', think:1.8, reps:1, speed:1};
 try{ Object.assign(style, JSON.parse(localStorage.getItem(STYLE_KEY)||'{}')); }catch(e){}
 let made=null;   // the style of the recording that is loaded
@@ -81,7 +84,7 @@ function bind(id,fn){ $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
 
 function draw(){
   $('levels').innerHTML=[['all','B1 і B2'],['B1','B1'],['B2','B2']].map(([v,t])=>chip(opt.level===v,v,t)).join('');
-  bind('levels',v=>{ opt.level=v; opt.unit='all'; });
+  bind('levels',v=>{ opt.level=v; opt.unit='all'; opt.themes.clear(); });
 
   $('unitGroup').style.display=opt.level==='all'?'none':'';
   const names=opt.level==='B2'?UNITS_B2:UNITS_B1;
@@ -89,7 +92,15 @@ function draw(){
   $('units').innerHTML=chip(opt.unit==='all','all','Усі')+
     Array.from({length:12},(_,i)=>i+1).map(u=>chip(opt.unit===u,u,`U${u} · ${names[u]}`)).join('');
   $('units').scrollLeft=left;
-  bind('units',v=>{ opt.unit=v==='all'?v:+v; });
+  bind('units',v=>{ opt.unit=v==='all'?v:+v; opt.themes.clear(); });
+
+  // word themes of the unit; several can be chosen
+  $('themeGroup').style.display=opt.unit==='all'?'none':'';
+  const count=new Map();
+  if(opt.unit!=='all') pool({themes:new Set(), kinds:new Set(['w']), source:'all'}).forEach(r=>count.set(r[8],(count.get(r[8])||0)+1));
+  $('themes').innerHTML=chip(!opt.themes.size,'','Усі теми')+[...count].map(([t,n])=>chip(opt.themes.has(t),t,`${t} · ${n}`)).join('');
+  bind('themes',t=>{ if(!t) opt.themes.clear(); else if(!opt.themes.delete(t)){ opt.themes.add(t); opt.kinds.add('w'); } });
+  $('themeNote').textContent=opt.themes.size?'Звучатимуть лише слова з обраних тем, без виразів і дієслів.':'Можна обрати кілька тем.';
 
   $('kinds').innerHTML=Object.keys(KINDS).map(k=>{
     const n=pool({kinds:new Set([k])}).length;
@@ -114,8 +125,11 @@ function draw(){
 
   const n=pool().length;
   $('nPool').textContent=n; $('make').disabled=busy||!n;
+  if(made&&!busy) $('stale').textContent=made.pick===pickKey()?'':'Ти змінив вибір, а тут ще старий запис. Натисни «Створити», щоб отримати новий.';
 }
 
+const pickKey=()=>JSON.stringify([opt.level,opt.unit,[...opt.themes].sort(),[...opt.kinds].sort(),opt.source,opt.min,style.order,style.think,style.reps]);
+const pickName=()=>[opt.level==='all'?'B1 і B2':opt.level, opt.unit==='all'?'усі юніти':'U'+opt.unit, ...opt.themes].join(' · ');
 const keepStyle=()=>localStorage.setItem(STYLE_KEY, JSON.stringify(style));
 function drawSpeed(){
   const a=$('audio'); a.defaultPlaybackRate=a.playbackRate=style.speed;
@@ -146,7 +160,7 @@ $('make').onclick=async()=>{
       for(let id; id=ids.pop();){ clips.set(id,await getClip(id)); $('status').textContent='Збираю запис… '+Math.round(clips.size/total*100)+'%'; }
     }));
     const mix=joinClips(cards, clips, silence, AUDIO_BYTES_PER_SEC, style);
-    cues=mix.cues; cur=''; made={...style};
+    cues=mix.cues; cur=''; made={...style, pick:pickKey()}; $('madeName').textContent=pickName();
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob(mix.parts,{type:'audio/mpeg'}));
     $('audio').src=url; drawSpeed(); $('player').style.display='';

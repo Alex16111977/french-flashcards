@@ -21,7 +21,7 @@
     <div class="modgrid" id="shelf"></div>
   </div>
   <article id="book" style="display:none">
-    <div class="row" style="justify-content:space-between;margin-bottom:18px"><button class="btn ghost" id="back">← Усі історії</button><button class="btn" id="listen">▶ Слухати</button></div>
+    <div class="row" style="justify-content:space-between;margin-bottom:18px"><button class="btn ghost" id="back">← Усі історії</button><div class="row"><button class="btn ghost" id="trans" aria-pressed="false"></button><button class="btn" id="listen">▶ Слухати</button></div></div>
     <div class="eyebrow" id="where"></div>
     <h1 class="big" id="title" style="margin-bottom:4px"></h1>
     <p class="sub" id="titleUa" style="margin-bottom:20px"></p>
@@ -35,6 +35,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="edito.js"></script>
 <script src="edito-content.js"></script>
 <script src="edito-data-4-12.js"></script>
@@ -44,6 +46,7 @@
 <script src="edito-cahier-expr.js"></script>
 <script src="edito-verbs-extra.js"></script>
 <script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
 <script src="edito-srs.js"></script>
 <script src="shared.js"></script>
 <script src="practice.js"></script>
@@ -55,6 +58,7 @@
 <script>const B2 = takeDeck('B2');</script>
 <script src="readings-dict.js"></script>
 <script src="readings.js"></script>
+<script src="readings-ua.js"></script>
 <script src="reading-core.js"></script>
 <script>
 renderChrome('reading');
@@ -70,14 +74,15 @@ function shelf(){
 }
 function open(r){
   $('where').textContent = `Édito ${r.level} · U${r.unit} · ${UNITS[r.level][r.unit]}`; $('title').textContent = r.title; $('titleUa').textContent = r.ua;
-  sentences = []; const words = [];
-  $('story').innerHTML = storyParts(r.text).map(p => '<p>' + p.map(s => {
+  sentences = []; const words = []; let uaN = 0;
+  $('story').innerHTML = storyParts(r.text).map((p, pi) => '<p>' + p.map(s => {
     sentences.push(partsText(s).trim());
     return `<span data-s="${sentences.length - 1}">` + s.map(x => { if(!x.word && !x.card) return html(x.t); words.push(x); return `<span class="w${x.card ? ' c' : ''}" role="button" tabindex="0" data-w="${words.length - 1}">${html(x.t)}</span>`; }).join('') + '</span>';
-  }).join('') + '</p>').join('');
+  }).join('') + '</p><p class="tr">' + READINGS_UA[idOf(r)][pi].map(t => `<span data-u="${uaN++}">${html(t)}</span>`).join(' ') + '</p>').join('');
   const pickWord = el => {
     const x = words[el.dataset.w], c = x.card && GLOSS.card(r.level, x.card), g = c ? {base: c.fr, ua: c.ua, note: 'з карток юніту'} : GLOSS.word(x.t);
     $('story').querySelectorAll('.on').forEach(e => e.classList.remove('on')); el.classList.add('on');
+    $('story').querySelector(`[data-u="${el.closest('[data-s]').dataset.s}"]`).classList.add('on');
     $('gBase').textContent = x.t.toLowerCase() === g.base.toLowerCase() ? x.t : x.t + ' → ' + g.base; $('gUa').textContent = g.ua; $('gNote').textContent = g.note || '';
     sayText = x.t; $('gloss').style.display = '';
   };
@@ -89,9 +94,12 @@ function stop(){ stopVoice(); playing = false; $('listen').textContent = '▶ С
 function play(i){
   $('story').querySelectorAll('.saying').forEach(e => e.classList.remove('saying'));
   if(i >= sentences.length) return stop();
-  const el = $('story').querySelector(`[data-s="${i}"]`); el.classList.add('saying'); el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  const el = $('story').querySelector(`[data-s="${i}"]`); el.classList.add('saying'); $('story').querySelector(`[data-u="${i}"]`).classList.add('saying'); el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
   speakFR(sentences[i], null, () => setTimeout(() => { if(playing) play(i + 1); }, 250));
 }
+function showTrans(on){ $('story').classList.toggle('with-ua', on); $('trans').textContent = on ? 'Сховати переклад' : 'Показати переклад'; $('trans').setAttribute('aria-pressed', on); }
+$('trans').onclick = () => { const on = !$('story').classList.contains('with-ua'); localStorage.setItem('fr.read.ua', on ? '1' : ''); showTrans(on); };
+showTrans(!!localStorage.getItem('fr.read.ua'));
 $('listen').onclick = () => { if(playing) return stop(); closeGloss(); playing = true; $('listen').textContent = '■ Зупинити'; play(0); };
 $('say').onclick = () => { stop(); speakFR(sayText); };
 $('gClose').onclick = closeGloss;

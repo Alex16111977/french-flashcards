@@ -2,7 +2,7 @@
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..');
 const DECKS = {
-  B1: ['edito.js','edito-content.js','edito-data-4-12.js','edito-data-7-9.js','edito-data-10-12.js','edito-verbs-4-12.js','edito-cahier-expr.js','edito-verbs-extra.js','edito-expr-extra.js'],
+  B1: ['edito.js','edito-content.js','edito-data-4-12.js','edito-data-7-9.js','edito-data-10-12.js','edito-verbs-4-12.js','edito-cahier-expr.js','edito-verbs-extra.js','edito-expr-extra.js','edito-words-extra.js'],
   B2: ['edito.js','edito-b2.js','edito-b2-words.js','edito-b2-expr.js','edito-b2-verbs.js'],
 };
 function loadDeck(level){

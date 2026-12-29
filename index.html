@@ -53,6 +53,8 @@
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="edito.js"></script>
 <script src="edito-content.js"></script>
 <script src="edito-data-4-12.js"></script>
@@ -62,6 +64,7 @@
 <script src="edito-cahier-expr.js"></script>
 <script src="edito-verbs-extra.js"></script>
 <script src="edito-expr-extra.js"></script>
+<script src="edito-words-extra.js"></script>
 <script src="edito-srs.js"></script>
 <script src="confusables.js"></script>
 <script src="readings.js"></script>
@@ -79,7 +82,7 @@ const modules = [
   {href:'dialogues.html',  num:'04', title:'Діалоги',    tint:'sky',
     desc:'Живі сцени — кав\'ярня, готель, лікар, співбесіда.',      cnt:()=>DIALOGUES.length+' сцен'},
   {href:'verbs.html',      num:'05', title:'Дієслова',   tint:'butter',
-    desc:'25 ключових дієслів у présent, passé, imparfait, futur.',  cnt:()=>VERBS.length+' дієслів'},
+    desc:'Кожне дієслово в 10 часах, із прикладами та «родинами».',  cnt:()=>VERBS.length+' дієслів'},
   {href:'grammar.html',    num:'06', title:'Граматика',  tint:'lilac',
     desc:'Артиклі, часи, заперечення, conditionnel, subjonctif.',    cnt:()=>GRAMMAR.length+' тем'},
   {href:'datetime.html',   num:'07', title:'Час і дата', tint:'mint',
@@ -102,6 +105,10 @@ const modules = [
     desc:'Слухаєш, пишеш французькою і бачиш помилки в літерах та акцентах.', cnt:()=>'на слух'},
   {href:'gaps.html', num:'…', title:'Пропуски', tint:'butter',
     desc:'Встав потрібну форму дієслова або слово в речення.', cnt:()=>'речення'},
+  {href:'exercises.html', num:'✓', title:'Вправи', tint:'mint',
+    desc:'Завдання за темами Édito: пропуски, загадки, зайве слово, пари.', cnt:()=>'A1 · A2 · B1'},
+  {href:'method.html', num:'M', title:'Методичка', tint:'peach',
+    desc:'Як вивчити дієслово в усіх часах: ключові форми, порядок, план.', cnt:()=>'план на 6 місяців'},
   {href:'gender.html', num:'L', title:'Le чи la', tint:'blush',
     desc:'Швидка гра на рід іменників із твоїх карток.', cnt:()=>'le · la'},
   {href:'search.html', num:'⌕', title:'Пошук', tint:'lilac',
@@ -137,7 +144,7 @@ document.getElementById('wotdFr').textContent = w.fr;
 document.getElementById('wotdUa').textContent = w.ua;
 document.getElementById('wotdMeta').textContent = `${w.level} · ${w.t}`;
 document.getElementById('wotdDate').textContent = new Date().toLocaleDateString('uk-UA',{day:'numeric',month:'long'});
-document.getElementById('wotdPlay').onclick = ()=>speakFR(w.fr);
+document.getElementById('wotdPlay').onclick = ()=>speakFR(cardVoice(w.fr));
 </script>
 </body>
 </html>

@@ -81,7 +81,7 @@ function answerVariants(fr){
   const base = fr.replace(/[’ʼ]/g,"'").replace(/\s*\((m|f|pl|inv)\.?(\s*(pl|\/\s*f)\.?)?\)/g,'');
   const out = new Set([normAnswer(fr), normAnswer(base)]);
   const parts = new Set([base]);
-  base.split(/\s+=\s+/).forEach(p => { parts.add(p); p.split(/\s*[,≠]\s*/).forEach(x => parts.add(x)); });
+  base.split(/\s+=\s+/).forEach(p => { parts.add(p); p.split(/\s*[,≠]\s*|\s+\/\s+/).forEach(x => parts.add(x)); });
   parts.forEach(p => {
     const arts = /^(le\/la|un\/une) ?/.test(p) ? p.match(/^\S+/)[0].split('/').map(a => p.replace(/^\S+/, a)) : [p];
     arts.forEach(a => {

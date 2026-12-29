@@ -11,10 +11,15 @@ function takeDeck(level){
 }
 /* the A1–B2 modules from data.js, as the same kind of cards */
 function baseCards(){
-  const words = Object.entries(VOCAB).flatMap(([sub, list]) => list.map(c => ({...c, sub, theme: c.t, kind: 'w'})));
+  const words = new Map(), senses = s => s.split(/[;,/]\s*/).map(x => x.trim());
+  for(const [sub, list] of Object.entries(VOCAB)) for(const c of list){
+    const old = words.get(c.fr);
+    if(!old) words.set(c.fr, {...c, sub, theme: c.t, kind: 'w'});
+    else { old.g ||= c.g; if(!senses(c.ua).some(x => senses(old.ua).includes(x))) old.ua += '; ' + c.ua; }   // l'avocat: адвокат; авокадо
+  }
   const phrases = Object.entries(PHRASES).flatMap(([theme, list]) => list.map(c => ({...c, theme, kind: 'x'})));
   const verbs = VERBS.map(c => ({...c, sub: c.level, kind: 'v'}));
-  return [...words, ...phrases, ...verbs].map(c => ({...c, level: 'A', unit: null}));
+  return [...words.values(), ...phrases, ...verbs].map(c => ({...c, level: 'A', unit: null}));
 }
 
 /* ---- repetition: the same storage as the card pages ---- */
@@ -86,12 +91,13 @@ const spoken = fr => fr.replace(/\s*=.*$/, '').replace(/\s*\([^)]*\)/g, '').repl
 const canDictate = c => { const s = spoken(c.fr); return s.length > 1 && !/[\/…,;:+≠(\d]|\.\.\.|\bqq/.test(s) && s.length <= 70; };
 
 /* ---- le / la ---- */
-function nounCard(fr){
+/* g: the gender, when the card does not show it (l'eau) */
+function nounCard(fr, given){
   const s = fr.replace(/[’ʼ]/g, "'").replace(/\s*=.*$/, '').trim(), mark = s.match(/\((m|f)\.?(\s*pl\.?)?\)\s*$/);
   const text = s.replace(/\s*\([^)]*\)\s*$/, '');
   const m = text.match(/^(le |la |l'|les |un |une )(.+)$/);
-  if(!m || /[\/,…()]/.test(text)) return null;
-  const byArticle = {'le ': 'm', 'un ': 'm', 'la ': 'f', 'une ': 'f'}[m[1]], g = mark ? mark[1] : byArticle;
+  if(!m || /[\/,…()≠]/.test(text)) return null;
+  const byArticle = {'le ': 'm', 'un ': 'm', 'la ': 'f', 'une ': 'f'}[m[1]], g = mark ? mark[1] : given || byArticle;
   if(!g || (byArticle && byArticle !== g)) return null;
   return {g, noun: m[2], shown: /^l/.test(m[1]) && !byArticle ? m[1] + m[2] : m[2], text};
 }
@@ -134,13 +140,15 @@ function verbGap(v){
 /* nouns of the deck inside the example sentences; the word before must look like an article or preposition */
 const BEFORE_NOUN = /(?:^|[^a-zà-ÿœ])(?:les?|la|l'|une?|des?|d'|du|aux?|à|ce|cet|cette|ces|[mts](?:on|a|es)|notre|nos|votre|vos|leurs?|en|sans|chaque|quel(?:le)?s?)\s?$/i;
 /* parts of set phrases or adjectives, not the noun on the card */
-const GAP_SKIP = new Set('tout fait suite bien courant nouvelle départ peine terrain'.split(' '));
+const GAP_SKIP = new Set('tout fait suite bien courant nouvelle départ peine terrain devoir'.split(' '));
 /* the sentences use another meaning than the card; such a gap does not count for the card's repetition */
 const GAP_UA = {livre: 'книга', pièce: 'кімната', café: "кава; кав'ярня", place: 'місце', train: 'поїзд', tableau: 'картина; таблиця', billet: 'квиток', carte: 'карта; меню; листівка',
-  étiquette: 'ярлик', gravité: 'серйозність', service: 'обслуговування; відділ', genre: 'вид, тип', thèse: 'теза', main: 'рука', quai: 'платформа', option: 'варіант', bois: 'деревина', cinéma: 'кіно'};
+  étiquette: 'ярлик', gravité: 'серйозність', service: 'обслуговування; відділ', genre: 'вид, тип', thèse: 'теза', main: 'рука', quai: 'платформа', option: 'варіант', bois: 'деревина', cinéma: 'кіно',
+  règle: 'правило', gorge: 'ущелина', société: 'компанія; суспільство', ligne: 'лінія; en ligne = онлайн', verre: 'скло; склянка', appel: 'дзвінок; заклик', annonce: 'оголошення', journal: 'газета; випуск новин',
+  bateau: 'човен, корабель', radio: 'радіо', panne: 'поломка, збій', quartier: 'квартал, район'};
 function wordGaps(cards, sentences){
   const out = [], byWord = new Map();
-  cards.filter(c => c.kind === 'w').forEach(c => { const n = nounCard(c.fr); if(n && !/ /.test(n.noun) && n.noun.length > 3) byWord.set(n.noun.toLowerCase(), c); });
+  cards.filter(c => c.kind === 'w').forEach(c => { const n = nounCard(c.fr, c.g); if(n && !/ /.test(n.noun) && n.noun.length > 3) byWord.set(n.noun.toLowerCase(), c); });
   const seen = new Set();
   sentences.forEach(s => {
     if(seen.has(s.fr)) return; seen.add(s.fr);
@@ -176,9 +184,9 @@ function searchCards(index, query){
     if(n) out.push({card: r.c, n, form, len: r.fr.length});
   });
   out.sort((a, b) => b.n - a.n || a.len - b.len);
-  // the same word from several levels is one result
+  // the same word from several levels is one result; so is a verb that is also a word card
   const groups = new Map();
-  out.forEach(r => { const k = r.card.kind + searchKey(r.card.fr); groups.has(k) ? groups.get(k).cards.push(r.card) : groups.set(k, {cards: [r.card], form: r.form}); });
+  out.forEach(r => { const k = (r.card.kind === 'x' ? 'x' : '') + searchKey(r.card.fr); groups.has(k) ? groups.get(k).cards.push(r.card) : groups.set(k, {cards: [r.card], form: r.form}); });
   return [...groups.values()];
 }
 

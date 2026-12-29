@@ -19,8 +19,16 @@ for(const r of P.READINGS) for(const p of P.storyParts(r.text)) for(const s of p
 }
 for(const r of P.READINGS) assert.equal(P.storyParts(r.text).map(p=>p.map(P.partsText).join('')).join('\n'), r.text.replace(/\{([^|}]+)\|[^}]+\}/g,'$1'));
 
+/* every sentence has a translation in the same place */
+const UA=new Function(R('readings-ua.js')+R('examples-ua.js')+'return {READINGS_UA,EXAMPLE_UA}')();
+const cyr=s=>/^[^ыэъё]*$/i.test(s)&&/[а-яіїєґ]/i.test(s);
+for(const r of P.READINGS){ const u=UA.READINGS_UA[r.level+'-'+r.unit];
+  assert.deepStrictEqual(u.map(p=>p.length), P.storyParts(r.text).map(p=>p.length), r.title); assert(u.flat().every(cyr), r.title); }
+const examples=new Set([...P.B1.cards,...P.B2.cards].filter(c=>c.kind==='v'&&c.example).map(c=>c.example));
+assert.deepStrictEqual([...examples].sort(), Object.keys(UA.EXAMPLE_UA).sort()); assert(Object.values(UA.EXAMPLE_UA).every(cyr));
+
 const items=P.pairItems(P.CONFUSABLES); assert.equal(new Set(items.map(x=>x.id)).size,items.length);
-for(const x of items){ assert.equal(x.text.split('___').length,2,x.text); assert.notEqual(x.right,x.wrong,x.text); assert(x.pair.tip&&x.pair.ua.length===2); }
+for(const x of items){ assert.equal(x.text.split('___').length,2,x.text); assert.notEqual(x.right,x.wrong,x.text); assert(cyr(x.ua),x.text); assert(x.pair.tip&&x.pair.ua.length===2); }
 
 /* every form in the tables can be typed as it is shown, and without the pronoun */
 let forms=0;

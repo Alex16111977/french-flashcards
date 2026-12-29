@@ -13,88 +13,76 @@
 
   <section class="pagehead">
     <div>
-      <div class="kicker">Модуль 03</div>
+      <div class="kicker">Модуль 05</div>
       <h1>Дієслова <em>verbes</em></h1>
-      <p class="lede">Найуживаніші дієслова, відмінені у чотирьох часах. Перемикай час — картки оновлюються.</p>
+      <p class="lede">Обери час і рівень. Натисни на дієслово, щоб побачити його в усіх часах, з прикладами й «родиною».</p>
     </div>
-    <div class="meta">
-      <span>усього</span><b id="nV">—</b>
-    </div>
+    <div class="meta"><span>усього</span><b id="nV">—</b></div>
   </section>
 
-  <div class="row" style="align-items:center;gap:12px;margin-bottom:14px">
-    <div class="levels" id="lvlBar">
-      <button class="chip active" data-lvl="all">Усі</button>
-      <button class="chip" data-lvl="A1">A1</button>
-      <button class="chip" data-lvl="A2">A2</button>
-      <button class="chip" data-lvl="B1">B1</button>
-    </div>
-    <div style="flex:1"></div>
-    <div class="levels" id="tBar">
-      <button class="chip active" data-t="présent">présent</button>
-      <button class="chip" data-t="passé composé">passé composé</button>
-      <button class="chip" data-t="imparfait">imparfait</button>
-      <button class="chip" data-t="futur">futur</button>
-    </div>
+  <div id="listView">
+    <div class="lgroup"><span class="kicker">Час</span><div class="units wrap" id="tenses"></div></div>
+    <div class="lgroup"><span class="kicker">Рівень</span><div class="units wrap" id="levels"></div></div>
+    <div class="lgroup"><span class="kicker">Родини: вивчи одне, знатимеш усі</span><div class="units" id="families"></div><p class="sub" id="famNote" style="margin-top:8px"></p></div>
+    <input type="search" class="tinput" id="search" aria-label="Пошук дієслова" placeholder="пошук (être, parler, хотіти…)" style="max-width:100%;font-size:15px;text-align:left">
+    <div class="conj" id="grid"></div>
   </div>
-
-  <input type="search" class="tinput" id="search" placeholder="пошук (être, parler, хотіти…)" style="max-width:100%;font-family:'Instrument Sans';font-size:15px;text-align:left">
-
-  <div class="conj" id="grid"></div>
+  <div id="oneView" style="display:none"></div>
 
   <div id="chrome-foot"></div>
 </div>
 
 <script src="data.js"></script>
+<script src="data-mots.js"></script>
+<script src="data-verbs.js"></script>
 <script src="shared.js"></script>
+<script src="practice.js"></script>
 <script>
 renderChrome('verbs');
-let lvl='all', tense='présent', query='';
-
-const PRONOUNS = ['je','tu','il/elle','nous','vous','ils/elles'];
-
-function render(){
-  const list = VERBS.filter(v=>{
-    if(lvl!=='all' && v.level!==lvl) return false;
-    if(query){
-      const q=query.toLowerCase();
-      return v.fr.toLowerCase().includes(q) || v.ua.toLowerCase().includes(q);
-    }
-    return true;
-  });
-  document.getElementById('nV').textContent = list.length;
-  document.getElementById('grid').innerHTML = list.map(v=>`
-    <div class="card">
-      <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px">
-        <div>
-          <span class="serif" style="font-size:22px;color:var(--claret);font-style:italic">${v.fr}</span>
-          <span style="color:var(--mute);font-size:13px;margin-left:6px">${v.ua}</span>
-        </div>
-        <button class="ctrl sm sp" onclick="speakFR('${v.fr.replace(/'/g,"\\'")}')" title="озвучити">🔊</button>
-      </div>
-      <h4>${tense} <span style="font-weight:400;color:var(--mute);margin-left:4px;letter-spacing:0;text-transform:none">· ${v.level}</span></h4>
-      ${v.conj[tense].map((line,i)=>{
-        // "j'ai été" has no space after the pronoun
-        const [, own, rest] = line.match(/^(j'|\S+ )(.*)$/) || [null, '', line];
-        const pron = i===2 || i===5 ? PRONOUNS[i] : own;
-        return `<div class="line"><span>${pron}</span><span>${rest}</span></div>`;
-      }).join('')}
-      <div class="ex">«${v.example}»</div>
-    </div>
-  `).join('');
+const $ = id => document.getElementById(id), f = {level: 'all', tense: 'présent', family: '', query: ''};
+/* "que je sois" → ["que je", "sois"]; the imperative has no pronoun */
+function lines(v, t){
+  return v.conj[t].map((x, i) => {
+    const m = t === 'impératif' ? [null, ['tu', 'nous', 'vous'][i], x] : x.match(/^((?:que |qu')?(?:j'|(?:je|tu|ils?|nous|vous) ))(.*)$/);
+    const who = t === 'impératif' ? `(${m[1]})` : m[1].replace(/\bil(s?) $/, 'il$1/elle$1');
+    return `<div class="line"><span>${html(who)}</span><span>${html(m[2])}</span></div>`;
+  }).join('');
 }
-
-document.querySelectorAll('#lvlBar .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#lvlBar .chip').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); lvl=b.dataset.lvl; render();
-});
-document.querySelectorAll('#tBar .chip').forEach(b=>b.onclick=()=>{
-  document.querySelectorAll('#tBar .chip').forEach(x=>x.classList.remove('active'));
-  b.classList.add('active'); tense=b.dataset.t; render();
-});
-document.getElementById('search').addEventListener('input',e=>{query=e.target.value;render()});
-
-render();
+const say = v => `<button class="ctrl sm sp" data-say="${html(v.fr)}" title="Прослухати" aria-label="Прослухати">🔊</button>`;
+function draw(){
+  chipRow($('tenses'), VERB_TENSES.map(t => [t, t]), t => t === f.tense, t => { f.tense = t; draw(); });
+  chipRow($('levels'), ['all', 'A1', 'A2', 'B1', 'B2'].map(l => [l, l === 'all' ? 'Усі' : l]), l => l === f.level, l => { f.level = l; draw(); });
+  chipRow($('families'), [['', 'Усі'], ...Object.keys(VERB_FAMILIES).map(k => [k, k])], k => k === f.family, k => { f.family = k; draw(); });
+  $('famNote').textContent = f.family ? VERB_FAMILIES[f.family].note : '';
+  const q = searchKey(f.query), list = VERBS.filter(v => (f.level === 'all' || v.level === f.level) && (!f.family || v.family === f.family) && (!q || searchKey(v.fr).includes(q) || searchKey(v.ua).includes(q)));
+  $('nV').textContent = list.length;
+  $('grid').innerHTML = list.map(v => `<div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px">
+      <a href="#${encodeURIComponent(v.fr)}" class="vname"><b>${html(v.fr)}</b> <span class="sub">${html(v.ua)}</span></a>${say(v)}</div>
+    <h4>${f.tense} · ${v.level}</h4>${lines(v, f.tense)}
+    <div class="ex">${html(v.example)}<br>${html(v.exampleUa)}</div></div>`).join('') || '<p class="sub">Нічого не знайдено.</p>';
+}
+function one(v){
+  const k = keyForms(v), fam = VERB_FAMILIES[v.family];
+  $('oneView').innerHTML = `<a class="btn ghost" href="#">← Усі дієслова</a>
+    <div class="panel" style="margin-top:14px">
+      <div style="display:flex;gap:14px;align-items:center">${say(v)}<div><div class="big" style="margin:0">${html(v.fr)}</div><div class="sub">${html(v.ua)} · ${v.level}</div></div></div>
+      <p class="kicker" style="margin:18px 0 6px">Чотири ключові форми</p>
+      <div class="found" style="border:0;padding:0;flex-wrap:wrap">${[['інфінітив', k[0]], ['nous, présent', k[1]], ['passé composé', k[2]], ['futur simple', k[3]]].map(([n, x]) => `<div><div class="mono">${n}</div><div class="fr">${html(x)}</div></div>`).join('')}</div>
+      <p style="margin-top:18px"><a class="btn" href="conj.html?v=${encodeURIComponent(v.fr)}">Тренувати в усіх часах</a></p>
+    </div>
+    <div class="conj">${VERB_TENSES.map(t => `<div class="card"><h4>${t}</h4>${lines(v, t)}</div>`).join('')}</div>
+    <div class="panel" style="margin-top:14px"><h3>Приклади</h3>${v.examples.map(([a, b]) => `<div class="entry"><div><b>${html(a)}</b><div class="sub">${html(b)}</div></div><button class="ctrl sm sp" data-say="${html(a)}" title="Прослухати" aria-label="Прослухати">🔊</button></div>`).join('')}</div>
+    ${fam ? `<div class="panel" style="margin-top:14px"><h3>Родина ${html(v.family)}</h3><p class="sub">${html(fam.note)}</p><div class="units wrap" style="margin-top:10px">${fam.verbs.map(x => `<a class="chip ${x === v.fr ? 'active' : ''}" href="#${encodeURIComponent(x)}">${html(x)}</a>`).join('')}</div></div>` : ''}`;
+}
+function route(){
+  const v = VERBS.find(x => x.fr === decodeURIComponent(location.hash.slice(1)));
+  $('listView').style.display = v ? 'none' : ''; $('oneView').style.display = v ? '' : 'none';
+  if(v){ $('nV').textContent = VERBS.length; one(v); window.scrollTo(0, 0); } else draw();
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-say]'); if(b) speakFR(b.dataset.say); });
+$('search').oninput = e => { f.query = e.target.value; draw(); };
+window.addEventListener('hashchange', route); route();
 </script>
 </body>
 </html>
