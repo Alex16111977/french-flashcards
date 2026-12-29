@@ -90,6 +90,8 @@ function renderChrome(activeId){
 }
 
 /* TTS via Google Translate speak endpoint (works in Chrome when served) */
+/* Google answers 404 when the request names the site it came from, and the browser's robot voice took over */
+document.head.insertAdjacentHTML('beforeend','<meta name="referrer" content="no-referrer">');
 function speakFR(text){
   if(!text) return;
   try{
