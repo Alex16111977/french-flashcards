@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Le чи la</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Тренування · рід іменників</div>
+      <h1>Le чи la <em>le ou la</em></h1>
+      <p class="lede">Обери рід. На клавіатурі: ← чоловічий, → жіночий. Де закінчення підказує рід, побачиш це після відповіді.</p>
+    </div>
+    <div class="meta"><span>рахунок</span><b id="score">0/0</b><span style="margin-top:8px;display:block">поспіль</span><b id="run" style="color:var(--accent)">0</b></div>
+  </section>
+
+  <div class="units" id="levels"></div>
+  <div class="units" id="units"></div>
+
+  <div class="panel" style="margin-top:6px">
+    <div class="qstem">
+      <div class="q" id="left"></div>
+      <div class="w" id="noun">—</div>
+      <div class="sub" id="ua"></div>
+    </div>
+    <div class="qopts" id="opts">
+      <button class="qopt" data-g="m"><span class="k">←</span>le · un</button>
+      <button class="qopt" data-g="f"><span class="k">→</span>la · une</button>
+    </div>
+    <div id="result" class="result" role="status" style="text-align:center"></div>
+    <div style="text-align:center"><button class="btn" id="go" style="display:none">Далі</button></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script>
+renderChrome('gender');
+const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units};
+let right = 0, total = 0;
+function count(ok){ total++; if(ok) right++; $('score').textContent = right + '/' + total; }
+const seen = new Map();
+[...baseCards(), ...B1.cards, ...B2.cards].filter(c => c.kind === 'w').forEach(c => {
+  const n = nounCard(c.fr); if(!n) return;
+  const k = n.noun.toLowerCase(), old = seen.get(k);
+  if(!old) seen.set(k, {...n, ua: c.ua, at: [c]}); else { old.at.push(c); if(old.g !== n.g) old.both = true; }   // le poste / la poste
+});
+const NOUNS = [...seen.values()].filter(n => !n.both), STATS = endingStats(NOUNS), f = {level: 'all', unit: 'all'};
+let round = null, n = null, done = false, run = 0, timer = 0;
+
+function start(){ clearTimeout(timer); round = makeRound(NOUNS.filter(x => x.at.some(c => inFilter(c, f)))); next(); }
+function next(){
+  clearTimeout(timer); n = round.next(); done = false;
+  $('result').innerHTML = ''; $('go').style.display = 'none'; $('opts').style.display = n ? '' : 'none';
+  document.querySelectorAll('#opts .qopt').forEach(b => b.classList.remove('ok', 'no', 'dis'));
+  $('left').textContent = n ? 'залишилось: ' + (round.left() + 1) : '';
+  $('noun').textContent = n ? n.shown : 'Усе пройдено'; $('ua').textContent = n ? n.ua : 'Обери інший юніт або рівень.';
+}
+function answer(g){
+  if(!n || done) return; done = true;
+  const ok = g === n.g, name = {m: 'чоловічий', f: 'жіночий'}, s = endingHint(STATS, n.noun);
+  document.querySelectorAll('#opts .qopt').forEach(b => { b.classList.add('dis'); if(b.dataset.g === n.g) b.classList.add('ok'); else if(b.dataset.g === g) b.classList.add('no'); });
+  count(ok); Mistakes.mark({t: 'gender', noun: n.noun}, ok); run = ok ? run + 1 : 0; $('run').textContent = run; Streak.mark();
+  const big = s && (s.m > s.f ? 'm' : 'f'), rest = s && Math.min(s.m, s.f);
+  $('result').innerHTML = `<b>${html(n.text)}</b> · ${name[n.g]} рід` + (!s ? '' : big === n.g
+    ? `<br><span class="sub">На -${s.end}: ${rest ? 'майже завжди' : 'у твоїх картках завжди'} ${name[big]} рід (${s[big]} із ${s.m + s.f})</span>`
+    : `<br><span class="sub">Виняток: слова на -${s.end} зазвичай мають ${name[big]} рід (${s[big]} із ${s.m + s.f})</span>`);
+  if(ok && !(s && big !== n.g)) timer = setTimeout(next, 1100); else { if(!ok) round.again(n); $('go').style.display = ''; $('go').focus(); }
+}
+document.querySelectorAll('#opts .qopt').forEach(b => b.onclick = () => answer(b.dataset.g));
+$('go').onclick = next;
+document.addEventListener('keydown', e => { if(e.key === 'ArrowLeft') answer('m'); else if(e.key === 'ArrowRight') answer('f'); });
+levelBar($('levels'), $('units'), ['all', 'A', 'B1', 'B2'], UNITS, f, start);
+start();
+</script>
+</body>
+</html>

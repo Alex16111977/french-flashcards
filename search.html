@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Пошук</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">A1 – B2 · усі картки</div>
+      <h1>Пошук <em>chercher</em></h1>
+      <p class="lede">Шукай французькою, українською, англійською чи німецькою. Акценти можна не ставити, форми дієслів теж знаходяться: «fut» покаже être.</p>
+    </div>
+    <div class="meta"><span>карток</span><b id="nAll">0</b></div>
+  </section>
+
+  <input class="tinput" id="q" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="слово, фраза або форма дієслова" aria-label="Пошук" style="max-width:none">
+  <p class="sub" id="info" role="status" style="margin:12px 0"></p>
+  <div id="list"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script>
+renderChrome('search');
+const $ = id => document.getElementById(id), INDEX = buildIndex([...baseCards(), ...B1.cards, ...B2.cards]);
+const KIND = {w: 'слово', x: 'вираз', v: 'дієслово'}, UNITS = {B1: B1.units, B2: B2.units};
+$('nAll').textContent = INDEX.length;
+let found = [], shown = 0;
+const where = c => c.level === 'A' ? [c.sub || 'A1–B2', c.theme].filter(Boolean).join(' · ') : c.level + (c.unit ? ' · U' + c.unit + ' ' + UNITS[c.level][c.unit] : '');
+function row(r, i){
+  const c = r.cards[0], uniq = k => [...new Set(r.cards.map(x => x[k]).filter(Boolean))].join('; '), ex = r.cards.map(x => x.example).find(Boolean);
+  return `<div class="found"><button class="ctrl sm sp" data-i="${i}" title="Прослухати" aria-label="Прослухати">🔊</button><div>
+    <div class="fr">${html(c.fr)}${r.form ? ` <span class="sub">${html(r.form[0])} · ${html(r.form[1])}</span>` : ''}</div>
+    <div>${html(uniq('ua'))}</div>
+    ${uniq('en') || uniq('de') ? `<div class="sub">${html([uniq('en'), uniq('de')].filter(Boolean).join(' · '))}</div>` : ''}
+    ${ex ? `<div class="sub"><i>${html(ex)}</i></div>` : ''}
+    <div class="mono">${KIND[c.kind]} · ${html([...new Set(r.cards.map(where))].join(' | '))}</div></div></div>`;
+}
+function more(){
+  $('list').querySelector('#more')?.remove();
+  const from = shown; shown = Math.min(found.length, shown + 40);
+  $('list').insertAdjacentHTML('beforeend', found.slice(from, shown).map((r, i) => row(r, from + i)).join('') + (shown < found.length ? `<button class="btn ghost" id="more">Показати ще (${found.length - shown})</button>` : ''));
+}
+$('q').oninput = () => {
+  const q = $('q').value.trim(); found = searchCards(INDEX, q); shown = 0; $('list').innerHTML = '';
+  $('info').textContent = q.length < 2 ? 'Введи хоча б дві літери.' : found.length ? 'Знайдено: ' + found.length : 'Нічого не знайдено. Спробуй іншу форму або частину слова.';
+  if(found.length) more();
+};
+$('list').onclick = e => {
+  if(e.target.id === 'more') return more();
+  const b = e.target.closest('[data-i]'); if(b) speakFR(spoken(found[b.dataset.i].cards[0].fr));
+};
+$('q').oninput(); $('q').focus();
+</script>
+</body>
+</html>

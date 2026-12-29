@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Час і дата — Français</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -60,7 +61,7 @@
   <section class="panel">
     <h2>Як сказати дату</h2>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:12px">
-      <div class="callout" style="background:#eef5ec;border-left-color:var(--sage)"><b style="color:var(--sage)">Формула:</b><br>
+      <div class="callout mint"><b style="color:var(--sage)">Формула:</b><br>
         <span class="serif" style="font-size:18px;color:var(--ink)">le + число + місяць</span><br>
         <span style="color:var(--mute)">«3 травня» → le 3 mai</span>
       </div>
@@ -68,7 +69,7 @@
         <span class="serif" style="font-size:18px;color:var(--ink)">le 1<sup>er</sup> janvier</span><br>
         <span style="color:var(--mute)">читається: le premier janvier</span>
       </div>
-      <div class="callout" style="background:#fbeaec;border-left-color:var(--claret)"><b style="color:var(--claret)">Рік:</b><br>
+      <div class="callout blush"><b style="color:var(--claret)">Рік:</b><br>
         <span class="serif" style="font-size:18px;color:var(--ink)">en 2026</span> → en deux mille vingt-six<br>
       </div>
     </div>
@@ -91,7 +92,7 @@ document.getElementById('today').textContent = DAYS[dayIdx].fr + ', ' + now.getD
 // days
 document.getElementById('days').innerHTML = DAYS.map((d,i)=>`
   <div class="phrases" style="display:block">
-    <div class="p" style="border-left-color:${i===dayIdx?'var(--claret)':'var(--rule-2)'};background:${i===dayIdx?'#fbeaec':'var(--paper)'}">
+    <div class="p" style="border-left-color:${i===dayIdx?'var(--claret)':'var(--rule-2)'};background:${i===dayIdx?'var(--pastel-blush)':'var(--paper)'}">
       <div class="fr"><span><span class="mono" style="color:var(--mute);font-size:11px;margin-right:8px">${String(i+1).padStart(2,'0')}</span>${d.fr}</span>
         <span class="sp" onclick="speakFR('${d.fr}')">🔊</span></div>
       <div class="ua">${d.ua}</div>
@@ -113,7 +114,7 @@ document.getElementById('months').innerHTML = MONTHS.map((m,i)=>`
 // seasons
 document.getElementById('seasons').innerHTML = SEASONS.map((s,i)=>{
   const icons=['✿','☀','🍂','❄'];
-  const bgs=['#eef5ec','#fff8e6','#f7efde','#eef2f8'];
+  const bgs=['var(--pastel-mint)','var(--pastel-butter)','var(--pastel-peach)','var(--pastel-sky)'];
   return `<div style="background:${bgs[i]};border:1px solid var(--rule);border-radius:6px;padding:14px;display:flex;gap:10px;align-items:center;cursor:pointer" onclick="speakFR('${s.fr}')">
     <div style="font-size:24px;color:var(--claret)">${icons[i]}</div>
     <div>

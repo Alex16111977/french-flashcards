@@ -4,12 +4,16 @@
 <meta charset="utf-8">
 <title>Édito · Слухати</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 <style>
   .lgroup{margin-bottom:18px}
   .lgroup .kicker{margin-bottom:8px;display:block}
   .lgroup .units{margin:0}
-  #kinds,#mins{flex-wrap:wrap}
+  #kinds,#mins,#source,#order,#think,#reps,#speed{flex-wrap:wrap}
+  .note{color:var(--mute);font-size:14px;margin-top:8px}
+  .note:empty{display:none}
+  #speed{justify-content:center;margin:0 0 14px}
   .chip:disabled{opacity:.4;cursor:default}
   #player{margin-top:20px;text-align:center}
   #player audio{width:100%;margin:18px 0 14px}
@@ -23,7 +27,7 @@
     <div>
       <div class="kicker">Édito B1 · B2 · У дорозі</div>
       <h1>Слухати <em>écouter</em></h1>
-      <p class="lede">Французькою, пауза, щоб пригадати, українською і ще раз французькою. Кожен новий запис має інший порядок карток.</p>
+      <p class="lede">Запис для дороги зі слів, виразів і дієслів. Обери картки, порядок мов і темп. Кожен новий запис має інший порядок карток.</p>
     </div>
     <div class="meta"><span>карток на вибір</span><b id="nPool">0</b></div>
   </section>
@@ -32,6 +36,10 @@
     <div class="lgroup"><span class="kicker">Рівень</span><div class="units" id="levels"></div></div>
     <div class="lgroup" id="unitGroup"><span class="kicker">Юніт</span><div class="units" id="units"></div></div>
     <div class="lgroup"><span class="kicker">Що слухати</span><div class="units" id="kinds"></div></div>
+    <div class="lgroup"><span class="kicker">Які картки</span><div class="units" id="source"></div><p class="note" id="weakNote"></p></div>
+    <div class="lgroup"><span class="kicker">Режим</span><div class="units" id="order"></div><p class="note" id="orderNote"></p></div>
+    <div class="lgroup"><span class="kicker">Пауза, щоб пригадати</span><div class="units" id="think"></div></div>
+    <div class="lgroup"><span class="kicker" id="repsLabel"></span><div class="units" id="reps"></div></div>
     <div class="lgroup"><span class="kicker">Тривалість</span><div class="units" id="mins"></div></div>
     <button class="btn" id="make">Створити</button>
     <p class="mono" id="status" role="status" style="margin-top:12px;min-height:20px;color:var(--mute)"></p>
@@ -41,8 +49,9 @@
     <div id="cueFr"></div>
     <div id="cueUa"></div>
     <audio id="audio" controls preload="auto"></audio>
+    <span class="kicker">Швидкість</span><div class="units" id="speed"></div>
     <div><a class="btn ghost" id="save">↓ Завантажити MP3</a></div>
-    <p style="margin-top:12px;color:var(--mute);font-size:14px">Завантаж запис удома, щоб слухати без інтернету.</p>
+    <p style="margin-top:12px;color:var(--mute);font-size:14px">Завантаж запис удома, щоб слухати без інтернету. У файлі швидкість звичайна, змінити її можна в плеєрі телефону.</p>
   </div>
 </div>
 
@@ -52,16 +61,22 @@
 <script>const UNITS_B2 = {...EDITO_UNITS};</script>
 <script src="edito-audio.js"></script>
 <script src="edito-listen.js"></script>
+<script src="edito-srs.js"></script>
 <script src="shared.js"></script>
+<script src="practice.js"></script>
 <script>
 renderChrome('edito-listen');
 const $=id=>document.getElementById(id);
 const KINDS={w:'Слова', x:'Вирази', v:'Дієслова'};
-const opt={level:'all', unit:'all', kinds:new Set(['w','x','v']), min:30};
-let cues=[], cur=-1, url=null, busy=false;
+const opt={level:'all', unit:'all', kinds:new Set(['w','x','v']), min:30, source:'all'};
+const STYLE_KEY='edito.listen.style', style={order:'fr', think:1.8, reps:1, speed:1};
+try{ Object.assign(style, JSON.parse(localStorage.getItem(STYLE_KEY)||'{}')); }catch(e){}
+let made=null;   // the style of the recording that is loaded
+let cues=[], cur='', url=null, busy=false;
 
-const pool=o=>listenPool(AUDIO,{...opt,...o});
-const chip=(on,val,text,off)=>`<button class="chip ${on?'active':''}" aria-pressed="${!!on}" data-v="${val}" ${off?'disabled':''}>${text}</button>`;
+const weak=()=>weakTest(d=>SRS.load(d), d=>Progress.get(d), Date.now());
+const pool=o=>{ const s={...opt,...o}; return listenPool(AUDIO,{...s, weak:s.source==='weak'?weak():null}); };
+const chip=chipHtml;
 function bind(id,fn){ $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ if(!busy){ fn(b.dataset.v); draw(); } }); }
 
 function draw(){
@@ -82,11 +97,29 @@ function draw(){
   }).join('');
   bind('kinds',k=>{ opt.kinds.has(k)?opt.kinds.delete(k):opt.kinds.add(k); });
 
-  $('mins').innerHTML=[15,30,60].map(m=>chip(opt.min===m,m,m+' хв')).join('');
+  const nWeak=pool({source:'weak'}).length;
+  $('source').innerHTML=chip(opt.source==='all','all','Усі')+chip(opt.source==='weak','weak',`Забуті й на повторення · ${nWeak}`);
+  bind('source',v=>{ opt.source=v; });
+  $('weakNote').textContent=opt.source!=='weak'?'':nWeak?'Картки, де ти помилявся або які пора повторити.':'Тут поки порожньо. Познач картки ✓ і ✗ або пройди квіз у цьому браузері, і вони з\'являться.';
+
+  const set=(id,key,list)=>{ $(id).innerHTML=list.map(([v,t])=>chip(style[key]===v,v,t)).join(''); bind(id,v=>{ style[key]=list.find(x=>String(x[0])===v)[0]; keepStyle(); }); };
+  set('order','order',[['fr','Слухати: FR → UA → FR'],['ua','Пригадай сам: UA → FR']]);
+  $('orderNote').textContent=style.order==='ua'?'Звучить українською, у паузі скажи французькою вголос, потім почуєш відповідь. Для довших фраз пауза довша.':'';
+  set('think','think',[[1,'Коротка'],[1.8,'Звичайна'],[3.5,'Довга'],[6,'Дуже довга']]);
+  $('repsLabel').textContent=style.order==='ua'?'Скільки разів звучить відповідь':'Скільки разів повторити французькою в кінці';
+  set('reps','reps',[[1,'1 раз'],[2,'2 рази'],[3,'3 рази']]);
+
+  $('mins').innerHTML=[5,15,30,60].map(m=>chip(opt.min===m,m,m+' хв')).join('');
   bind('mins',v=>{ opt.min=+v; });
 
   const n=pool().length;
   $('nPool').textContent=n; $('make').disabled=busy||!n;
+}
+
+const keepStyle=()=>localStorage.setItem(STYLE_KEY, JSON.stringify(style));
+function drawSpeed(){
+  const a=$('audio'); a.defaultPlaybackRate=a.playbackRate=style.speed;
+  chipRow($('speed'),[[.8,'0,8×'],[.9,'0,9×'],[1,'1×'],[1.15,'1,15×'],[1.3,'1,3×']],v=>v===style.speed,v=>{ style.speed=v; keepStyle(); drawSpeed(); });
 }
 
 async function getClip(name){
@@ -103,22 +136,24 @@ $('make').onclick=async()=>{
   const p=pool(); if(busy||!p.length) return;
   busy=true; draw();
   try{
-    const cards=pickCards(p, opt.min*60, AUDIO_BYTES_PER_SEC);
+    // a few forgotten cards: five rounds are enough, even if the recording gets shorter
+    const rounds=opt.source==='weak'?5*p.reduce((t,r)=>t+cardSec(r,AUDIO_BYTES_PER_SEC,style),0):Infinity;
+    const cards=pickCards(p, Math.min(opt.min*60,rounds), AUDIO_BYTES_PER_SEC, style);
     const ids=[...new Set(cards.map(r=>r[5]))], total=ids.length, clips=new Map();
     $('status').textContent='Збираю запис… 0%';
     const silence=await getClip('silence');
     await Promise.all(Array.from({length:8},async()=>{
       for(let id; id=ids.pop();){ clips.set(id,await getClip(id)); $('status').textContent='Збираю запис… '+Math.round(clips.size/total*100)+'%'; }
     }));
-    const mix=joinClips(cards, clips, silence, AUDIO_BYTES_PER_SEC);
-    cues=mix.cues; cur=-1;
+    const mix=joinClips(cards, clips, silence, AUDIO_BYTES_PER_SEC, style);
+    cues=mix.cues; cur=''; made={...style};
     if(url) URL.revokeObjectURL(url);
     url=URL.createObjectURL(new Blob(mix.parts,{type:'audio/mpeg'}));
-    $('audio').src=url; $('player').style.display='';
+    $('audio').src=url; drawSpeed(); $('player').style.display='';
     const d=new Date(), z=n=>String(n).padStart(2,'0');
     $('save').href=url;
     $('save').download=`francais-${opt.level==='all'?'B1-B2':opt.level}${opt.unit==='all'?'':'-U'+opt.unit}-${z(d.getDate())}.${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}.mp3`;
-    $('status').textContent=`Готово: ${Math.round(mix.seconds/60)} хв, карток: ${total}.`+(cards.length>p.length?' Карток менше, ніж треба на цей час, тому вони повторюються.':'');
+    $('status').textContent=`Готово: ${Math.max(1,Math.round(mix.seconds/60))} хв, карток: ${total}.`+(cards.length>p.length?' Карток мало, тому вони повторюються.':'');
     showCue(0);
     $('player').scrollIntoView({behavior:'smooth',block:'nearest'});
   }catch(e){
@@ -132,10 +167,11 @@ $('make').onclick=async()=>{
 function showCue(t){
   let i=cues.findIndex(c=>c.at>t+.05); i=(i<0?cues.length:i)-1; if(i<0) return;
   const c=cues[i];
-  $('cueUa').textContent=t>=c.ua-.1?c.row[4]:'';
-  if(i===cur) return;
-  cur=i; $('cueFr').textContent=c.row[3];
-  if('mediaSession' in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:c.row[3], artist:c.row[4], album:'Français · Édito'});
+  // the answer stays hidden, on the lock screen too, until it is heard
+  const both=t>=Math.max(c.ua,c.fr)-.1, key=i+(both?'+':''), first=made.order==='ua'?c.row[4]:c.row[3], second=made.order==='ua'?c.row[3]:c.row[4];
+  if(key===cur) return;
+  cur=key; $('cueFr').textContent=first; $('cueUa').textContent=both?second:'';
+  if('mediaSession' in navigator) navigator.mediaSession.metadata=new MediaMetadata({title:first, artist:both?second:'…', album:'Français · Édito'});
 }
 $('audio').ontimeupdate=()=>showCue($('audio').currentTime);
 

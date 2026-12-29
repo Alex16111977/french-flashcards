@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Діалоги — Français</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -14,11 +15,13 @@
     <div>
       <div class="kicker">Модуль 07</div>
       <h1>Діалоги <em>scènes</em></h1>
-      <p class="lede">Живі сцени з повсякденного життя. Натисни на репліку, щоб почути.</p>
+      <p class="lede">Живі сцени з повсякденного життя. Натисни на репліку, щоб почути. «По ролях»: сайт говорить за співрозмовника, ти відповідаєш.</p>
     </div>
     <div class="meta"><span>сцен</span><b id="nD">—</b></div>
   </section>
 
+  <div id="role" style="display:none"></div>
+  <div id="scenes">
   <div class="levels" style="margin-bottom:14px">
     <button class="chip active" data-lvl="all">Усі</button>
     <button class="chip" data-lvl="A1">A1</button>
@@ -27,6 +30,7 @@
   </div>
 
   <div id="list" style="display:flex;flex-direction:column;gap:20px"></div>
+  </div>
 
   <div id="chrome-foot"></div>
 </div>
@@ -41,7 +45,8 @@ let lvl='all', hidden={};
 
 function render(){
   const list = DIALOGUES.filter(d=>lvl==='all'||d.level===lvl);
-  document.getElementById('list').innerHTML = list.map((d,idx)=>{
+  document.getElementById('list').innerHTML = list.map(d=>{
+    const idx = DIALOGUES.indexOf(d);
     const h = !!hidden[idx];
     return `
     <section class="dialogue">
@@ -51,6 +56,7 @@ function render(){
           <span class="eyebrow">${d.level}</span>
           <button class="chip" data-toggle="${idx}">${h?'показати переклад':'приховати переклад'}</button>
           <button class="chip claret active" data-play="${idx}">▶ програти</button>
+          <button class="chip" data-role="${idx}">🎭 по ролях</button>
         </div>
       </div>
       ${d.turns.map((t,ti)=>`
@@ -70,8 +76,44 @@ function render(){
   document.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=()=>{
     hidden[b.dataset.toggle] = !hidden[b.dataset.toggle]; render();
   });
+  document.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>startRole(+b.dataset.role));
   document.querySelectorAll('[data-play]').forEach(b=>b.onclick=()=>playScene(+b.dataset.play));
 }
+
+/* role play: the page says one part, the learner answers aloud and then checks the line */
+let part=null;
+function startRole(idx){ stopVoice(); part={d:DIALOGUES[idx], me:null, i:0, shown:false}; drawRole(); window.scrollTo(0,0); }
+function closeRole(){ stopVoice(); part=null; $r.style.display='none'; document.getElementById('scenes').style.display=''; }
+const $r=document.getElementById('role');
+function drawRole(){
+  document.getElementById('scenes').style.display='none'; $r.style.display='';
+  const {d,me,i,shown}=part, roles=[...new Set(d.turns.map(t=>t.who))], over=i>=d.turns.length;
+  $r.innerHTML=`<section class="dialogue">
+    <div class="row" style="justify-content:space-between;margin-bottom:14px"><h3 style="font:700 22px 'Manrope'">${d.title}</h3><button class="chip" id="rClose">✕ закрити</button></div>
+    <div class="row" style="margin-bottom:14px"><span class="sub">${me?'Твоя роль':'Обери свою роль'}:</span>${roles.map(w=>`<button class="chip ${w===me?'active':''}" data-me="${w}">${w}</button>`).join('')}</div>
+    ${me?d.turns.slice(0,i+1).map((t,k)=>{ const mine=t.who===me, now=k===i;
+      return `<div class="turn ${now?'now':''}"><div class="who">${mine?'ти':t.who}</div><div class="line">
+        ${mine&&now&&!shown?`<div class="fr">${t.ua}</div><div class="ua">Скажи це французькою вголос.</div>`
+          :`<div class="fr" data-say="${k}">${t.fr} <span class="play">🔊</span></div><div class="ua">${t.ua}</div>`}
+        ${mine&&now?`<div class="row" style="margin-top:10px">${shown?'<button class="btn" id="rNext">Далі</button>':'<button class="btn" id="rShow">Показати відповідь</button>'}</div>`:''}
+      </div></div>`; }).join(''):''}
+    ${over?'<div class="row" style="margin-top:16px"><b>Сцену закінчено!</b><button class="btn" id="rAgain">Ще раз</button><button class="btn ghost" id="rSwap">Помінятися ролями</button></div>':''}
+  </section>`;
+  const on=(id,fn)=>{ const b=document.getElementById(id); if(b) b.onclick=fn; };
+  const begin=who=>{ stopVoice(); part={...part, me:who, i:0, shown:false}; drawRole(); roleTurn(); };
+  on('rClose',closeRole); on('rAgain',()=>begin(me)); on('rSwap',()=>begin(roles.find(w=>w!==me)));
+  on('rShow',()=>{ part.shown=true; drawRole(); speakFR(d.turns[i].fr); });
+  on('rNext',()=>roleNext());
+  $r.querySelectorAll('[data-me]').forEach(b=>b.onclick=()=>begin(b.dataset.me));
+  // the partner's running line must finish first, otherwise the scene would stop
+  $r.querySelectorAll('[data-say]').forEach(el=>el.onclick=()=>{ const t=part.d.turns[part.i]; if(!t||t.who===part.me) speakFR(d.turns[el.dataset.say].fr); });
+  const last=$r.querySelector('.turn.now'); if(last&&i) last.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function roleTurn(){
+  const p=part, t=p.d.turns[p.i]; if(!t||t.who===p.me) return;
+  speakFR(t.fr, null, ()=>setTimeout(()=>{ if(part===p) roleNext(); }, 350));
+}
+function roleNext(){ stopVoice(); part={...part, i:part.i+1, shown:false}; drawRole(); roleTurn(); }
 
 function playScene(idx){
   const d = DIALOGUES[idx];
@@ -80,12 +122,11 @@ function playScene(idx){
     if(i>=d.turns.length)return;
     const turn = document.querySelector(`[data-idx="${idx}-${i}"]`);
     if(turn){
-      turn.style.background='#fff8e6';
+      turn.style.background='var(--pastel-butter)';
       setTimeout(()=>turn.style.background='',1800);
     }
-    speakFR(d.turns[i].fr);
+    speakFR(d.turns[i].fr, null, ()=>setTimeout(step, 400));
     i++;
-    setTimeout(step, Math.max(1800, d.turns[i-1].fr.length*70));
   })();
 }
 

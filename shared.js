@@ -4,7 +4,15 @@
 
 const PAGES = [
   {id:'index',     href:'index.html',     label:'Дім',         ic:'H', tint:'sand',   sec:'Огляд'},
+  {id:'search',    href:'search.html',    label:'Пошук',       ic:'⌕', tint:'sky',    sec:'Огляд'},
+  {id:'mistakes',  href:'mistakes.html',  label:'Мої помилки', ic:'!', tint:'blush',  sec:'Огляд'},
   {id:'edito-listen', href:'edito-listen.html', label:'Слухати', ic:'♪', tint:'mint', sec:'У дорозі'},
+  {id:'dictation', href:'dictation.html', label:'Диктант',     ic:'✎', tint:'sky',    sec:'Тренування'},
+  {id:'gaps',      href:'gaps.html',      label:'Пропуски',    ic:'…', tint:'butter', sec:'Тренування'},
+  {id:'gender',    href:'gender.html',    label:'Le чи la',    ic:'L', tint:'blush',  sec:'Тренування'},
+  {id:'conj',      href:'conj.html',      label:'Дієвідміна на час', ic:'⏱', tint:'mint', sec:'Тренування'},
+  {id:'pairs',     href:'pairs.html',     label:'Схожі слова', ic:'≈', tint:'lilac',  sec:'Тренування'},
+  {id:'reading',   href:'reading.html',   label:'Читання',     ic:'¶', tint:'peach',  sec:'Тренування'},
   {id:'flashcards',href:'flashcards.html',label:'Картки',      ic:'01', tint:'blush',  sec:'Словник'},
   {id:'quiz',      href:'quiz.html',      label:'Квіз',        ic:'02', tint:'mint',   sec:'Словник'},
   {id:'phrases',   href:'phrases.html',   label:'Фрази',       ic:'03', tint:'peach',  sec:'Словник'},
@@ -64,6 +72,7 @@ function renderChrome(activeId){
 
   // Build sidebar
   const aside = document.getElementById('chrome-sidebar');
+  const themeText = () => document.documentElement.dataset.theme === 'dark' ? '☀ Світла тема' : '☾ Темна тема';
   const sections = {};
   PAGES.forEach(p=>{ (sections[p.sec]=sections[p.sec]||[]).push(p); });
   let html = `
@@ -73,7 +82,8 @@ function renderChrome(activeId){
         <div class="name">Français</div>
         <div class="tag">A1—B2 · UA</div>
       </div>
-    </a>`;
+    </a>
+    <button class="chip themebtn" id="themeBtn">${themeText()}</button>`;
   for(const sec of Object.keys(sections)){
     html += `<div class="sec">${sec}</div>`;
     for(const p of sections[sec]){
@@ -87,23 +97,32 @@ function renderChrome(activeId){
     Прогрес зберігається локально. Озвучка карток — Google TTS.
   </div>`;
   aside.innerHTML = html;
+  document.getElementById('themeBtn').onclick = e => { toggleTheme(); e.target.textContent = themeText(); };
 }
 
 /* TTS via Google Translate speak endpoint (works in Chrome when served) */
 /* Google answers 404 when the request names the site it came from, and the browser's robot voice took over */
 document.head.insertAdjacentHTML('beforeend','<meta name="referrer" content="no-referrer">');
-function speakFR(text){
+let voiceNow = 0, voiceEl = null;
+function stopVoice(){ voiceNow++; if(voiceEl) voiceEl.pause(); if(window.speechSynthesis) speechSynthesis.cancel(); }
+/* a new text stops the previous one; onEnd runs when the text was said to the end */
+function speakFR(text, rate, onEnd){
   if(!text) return;
-  try{
-    const url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=fr&client=tw-ob&q='+encodeURIComponent(text);
-    const a = new Audio(url);
-    a.play().catch(()=>{
-      try{
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang='fr-FR'; speechSynthesis.speak(u);
-      }catch(e){ toast('Звук недоступний'); }
-    });
-  }catch(e){ toast('Звук недоступний'); }
+  stopVoice();
+  const id = voiceNow, end = () => { if(id === voiceNow){ voiceNow++; if(onEnd) onEnd(); } };
+  const silent = () => { toast('Звук недоступний'); setTimeout(end, 1500); };
+  const url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=fr&client=tw-ob&q='+encodeURIComponent(text);
+  const a = voiceEl = new Audio(url); if(rate) a.playbackRate = rate;
+  a.onended = end;
+  a.play().catch(()=>{
+    if(id !== voiceNow) return;
+    try{
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang='fr-FR'; if(rate) u.rate = rate;
+      u.onend = end; u.onerror = () => { if(id === voiceNow) silent(); };
+      speechSynthesis.speak(u);
+    }catch(e){ silent(); }
+  });
 }
 
 function toast(msg){
@@ -115,13 +134,31 @@ function toast(msg){
   t._tm = setTimeout(()=>t.classList.remove('show'), 2200);
 }
 
+/* What was answered wrong, for «Мої помилки». An entry leaves the list after two right answers in a row.
+   item.t: word · accent (level, kind, fr), form (level, fr, tense, i), gender (noun), pair (id) */
+const Mistakes = {
+  KEY:'fr.mistakes',
+  PAGES:{flashcards:'A w', quiz:'A w', 'edito-words':'B1 w', 'edito-expr':'B1 x', 'edito-verbs':'B1 v', 'edito-b2-words':'B2 w', 'edito-b2-expr':'B2 x', 'edito-b2-verbs':'B2 v'},
+  load(){ try{ return JSON.parse(localStorage.getItem(this.KEY)||'{}'); }catch(e){ return {}; } },
+  save(d){ localStorage.setItem(this.KEY, JSON.stringify(d)); },
+  id(x){ return [x.t, x.level, x.kind, x.fr, x.tense, x.i, x.noun, x.id].filter(v=>v!==undefined).join('|'); },
+  mark(x, ok){
+    const d=this.load(), k=this.id(x), e=d[k];
+    if(ok){ if(!e) return; e.ok=(e.ok||0)+1; if(e.ok>=2) delete d[k]; }
+    else d[k]={...x, n:(e?e.n:0)+1, ok:0, last:Date.now()};
+    this.save(d);
+  },
+  remove(k){ const d=this.load(); delete d[k]; this.save(d); },
+  fromPage(page, fr, ok){ const p=this.PAGES[page]; if(p){ const [level,kind]=p.split(' '); this.mark({t:'word',level,kind,fr}, ok); } },
+};
+
 /* Progress per-page, stored in localStorage */
 const Progress = {
   key(page){ return 'fr.progress.'+page; },
   get(page){ try{ return JSON.parse(localStorage.getItem(this.key(page))||'{}'); }catch(e){ return {}; } },
   set(page, obj){ localStorage.setItem(this.key(page), JSON.stringify(obj)); },
-  addKnown(page, fr){ const p=this.get(page); p.known=p.known||[]; if(!p.known.includes(fr)) p.known.push(fr); p.unknown=(p.unknown||[]).filter(x=>x!==fr); this.set(page,p); },
-  addUnknown(page, fr){ const p=this.get(page); p.unknown=p.unknown||[]; if(!p.unknown.includes(fr)) p.unknown.push(fr); p.known=(p.known||[]).filter(x=>x!==fr); this.set(page,p); },
+  addKnown(page, fr, quiet){ if(!quiet) Mistakes.fromPage(page, fr, true); const p=this.get(page); p.known=p.known||[]; if(!p.known.includes(fr)) p.known.push(fr); p.unknown=(p.unknown||[]).filter(x=>x!==fr); this.set(page,p); },
+  addUnknown(page, fr, quiet){ if(!quiet) Mistakes.fromPage(page, fr, false); const p=this.get(page); p.unknown=p.unknown||[]; if(!p.unknown.includes(fr)) p.unknown.push(fr); p.known=(p.known||[]).filter(x=>x!==fr); this.set(page,p); },
 };
 
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }

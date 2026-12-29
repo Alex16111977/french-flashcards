@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Диктант</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Тренування · на слух</div>
+      <h1>Диктант <em>dictée</em></h1>
+      <p class="lede">Послухай, напиши почуте французькою і натисни Enter. Розділові знаки й великі літери не рахуються.</p>
+    </div>
+    <div class="meta"><span>рахунок</span><b id="score">0/0</b></div>
+  </section>
+
+  <div class="units" id="levels"></div>
+  <div class="units" id="units"></div>
+  <div class="units" id="kinds"></div>
+
+  <div class="panel" style="margin-top:6px">
+    <div class="qstem">
+      <div class="q">послухай і напиши</div>
+      <div class="hearbtns">
+        <button class="ctrl sp" id="play" title="Прослухати" aria-label="Прослухати">🔊</button>
+        <button class="btn ghost" id="slow">Повільніше</button>
+      </div>
+      <button class="chip" id="hint">Підказка: переклад</button>
+      <div id="ua" class="sub"></div>
+    </div>
+    <form id="form" class="answer">
+      <input class="tinput" id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="напиши, що чуєш…" aria-label="Відповідь">
+      <div id="accents"></div>
+      <div id="result" class="result" role="status"></div>
+      <button class="btn" type="submit" id="go">Перевірити</button>
+    </form>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script>
+renderChrome('dictation');
+const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units};
+let right = 0, total = 0;
+function count(ok){ total++; if(ok) right++; $('score').textContent = right + '/' + total; }
+const ALL = [...baseCards(), ...B1.cards, ...B2.cards].filter(canDictate);
+const KINDS = [['w', 'Слова'], ['x', 'Вирази'], ['v', 'Дієслова']], f = {level: 'all', unit: 'all'};
+let kind = 'w', round = null, card = null, checked = false, hinted = false;
+
+const hear = rate => card && speakFR(spoken(card.fr), rate);
+function start(){
+  chipRow($('kinds'), KINDS.map(([k, t]) => [k, `${t} · ${ALL.filter(c => c.kind === k && inFilter(c, f)).length}`]), v => v === kind, v => { kind = v; start(); });
+  round = makeRound(ALL.filter(c => c.kind === kind && inFilter(c, f))); next(false);
+}
+function next(play = true){
+  card = round.next(); checked = false; hinted = false;
+  $('input').value = ''; $('input').readOnly = false; $('input').className = 'tinput'; $('result').innerHTML = ''; $('ua').textContent = '';
+  $('hint').style.display = ''; $('go').textContent = 'Перевірити';
+  $('form').style.display = card ? '' : 'none';
+  if(!card){ $('hint').style.display = 'none'; $('ua').textContent = 'Тут карток немає або все пройдено. Обери інший розділ чи тип.'; return; }
+  if(play){ $('input').focus(); hear(); }
+}
+$('play').onclick = () => { hear(); if(!checked) $('input').focus(); };
+$('slow').onclick = () => { hear(.65); if(!checked) $('input').focus(); };
+$('hint').onclick = () => { if(!card) return; hinted = true; $('hint').style.display = 'none'; $('ua').textContent = card.ua; $('input').focus(); };
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if(checked) return next();
+  const typed = $('input').value.trim(), want = spoken(card.fr); if(!typed) return hear();
+  const res = checkText(typed, want), d = diffText(typed, want);
+  checked = true; $('input').readOnly = true; $('input').classList.add(res === 'ok' ? 'ok' : 'no');
+  $('hint').style.display = 'none'; $('ua').textContent = card.ua; $('go').textContent = 'Далі';
+  $('result').innerHTML = res === 'ok' ? '✓ правильно: <b>' + html(want) + '</b>'
+    : `<div>${res === 'accent' ? 'Майже! Помилка лише в акцентах.' : '✗ Є помилки.'}</div><div class="cmp">ти: ${diffHtml(d.typed)}</div><div class="cmp">треба: <b>${diffHtml(d.want)}</b></div>`;
+  count(res === 'ok');
+  if(res !== 'ok') round.again(card);
+  if(res !== 'no') Mistakes.mark({t: 'accent', level: card.level, kind: card.kind, fr: card.fr}, res === 'ok');
+  if(res !== 'accent' && !(res === 'ok' && hinted)) gradeCard(card, res === 'ok');   // accents or a hint: neither known nor forgotten
+};
+accentBar($('accents'), $('input'));
+levelBar($('levels'), $('units'), ['all', 'A', 'B1', 'B2'], UNITS, f, start);
+start();
+</script>
+</body>
+</html>

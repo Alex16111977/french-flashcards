@@ -25,5 +25,13 @@ assert.deepStrictEqual(L.pickCards([],900,bps),[]);
 
 const mix=L.joinClips(a,new Map(a.map(r=>[r[5],new Uint8Array(fs.readFileSync(file(r[5])))])),new Uint8Array(fs.readFileSync(file('silence'))),bps);
 assert(mix.seconds>=890 && mix.seconds<930, 'length '+mix.seconds);
+/* every order, pause and number of repeats lasts as long as planned; the answer comes last in 'ua' */
+const silence=new Uint8Array(fs.readFileSync(file('silence'))), clip=r=>[r[5],new Uint8Array(fs.readFileSync(file(r[5])))];
+for(const order of ['fr','ua']) for(const think of [1,3.5]) for(const reps of [1,3]){
+  const st={order,think,reps}, c=L.pickCards(all,300,bps,st), m=L.joinClips(c,new Map(c.map(clip)),silence,bps,st);
+  assert(m.seconds>=295 && m.seconds<335, JSON.stringify(st)+m.seconds);
+  assert(m.cues.every(q=>order==='ua'?q.fr-q.ua>think:q.ua-q.fr>think));
+}
+const weak=(l,k,fr)=>fr==='le pain'||fr==="l'enfance (f.)"; assert.equal(L.listenPool(L.AUDIO,{level:'all',unit:'all',kinds:new Set('wxv'),weak})[0][3],"l'enfance (f.)");
 if(process.argv[2]){ fs.writeFileSync(process.argv[2],Buffer.concat(mix.parts)); fs.writeFileSync(process.argv[2]+'.json',JSON.stringify({s:mix.seconds,cues:mix.cues.map(c=>[c.at,c.ua,c.row[3],c.row[4]])})); }
 console.log('ok:',L.AUDIO.length,'cards,',Math.round(mix.seconds),'s test recording');

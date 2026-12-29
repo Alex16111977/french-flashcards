@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Схожі слова</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Тренування · пари</div>
+      <h1>Схожі слова <em>ne pas confondre</em></h1>
+      <p class="lede">Слова, які легко сплутати: коротке пояснення та мінітест.</p>
+    </div>
+    <div class="meta"><span>рахунок</span><b id="score">0/0</b></div>
+  </section>
+  <div id="overview">
+    <button class="btn" id="start">Тест: 10 запитань</button>
+    <div class="pairs" id="list"></div>
+  </div>
+  <div class="panel" id="test" style="display:none">
+    <div class="qstem"><div class="q" id="ask"></div><div class="sentence" id="main"></div></div>
+    <div class="qopts" id="opts"></div>
+    <div id="result" class="result" role="status" style="text-align:center"></div>
+    <div style="text-align:center"><button class="btn" id="next" style="display:none">Далі</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="chip" id="stop">Завершити</button></div>
+  </div>
+</div>
+
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script src="confusables.js"></script>
+<script>
+renderChrome('pairs');
+const $ = id => document.getElementById(id);
+let round = null, q = null, done = false, right = 0, total = 0;
+$('list').innerHTML = CONFUSABLES.map((p, i) => `<div class="panel"><h3>${html(p.a)} / ${html(p.b)}</h3>
+  <div><b>${html(p.a)}</b>: ${html(p.ua[0])}<br><b>${html(p.b)}</b>: ${html(p.ua[1])}</div><div class="sub">${html(p.tip)}</div><button class="chip" data-i="${i}">Перевірити себе</button></div>`).join('');
+$('list').querySelectorAll('[data-i]').forEach(b => b.onclick = () => start(pairItems([CONFUSABLES[b.dataset.i]])));
+$('start').onclick = () => start(shuffle(pairItems(CONFUSABLES)).slice(0, 10));
+function show(on){ $('test').style.display = on ? '' : 'none'; $('overview').style.display = on ? 'none' : ''; }
+function start(items){ right = total = 0; round = makeRound(items); show(true); window.scrollTo(0, 0); next(); }
+function finish(){ show(false); if(total) toast(`Правильно: ${right} із ${total}`); }
+function next(){
+  q = round.next(); if(!q) return finish(); done = false;
+  const [before, after] = q.text.split('___'), options = shuffle([q.right, q.wrong]);
+  $('ask').textContent = 'залишилось: ' + (round.left() + 1); $('main').innerHTML = html(before) + '<span class="gap">……</span>' + html(after);
+  $('result').innerHTML = ''; $('next').style.display = 'none'; $('score').textContent = right + '/' + total;
+  $('opts').innerHTML = options.map(o => `<button class="qopt">${html(o)}</button>`).join('');
+  $('opts').querySelectorAll('.qopt').forEach((b, i) => b.onclick = () => {
+    if(done) return; done = true; const ok = options[i] === q.right, p = q.pair; total++; if(ok) right++; else round.again(q);
+    $('opts').querySelectorAll('.qopt').forEach((z, k) => { z.classList.add('dis'); if(options[k] === q.right) z.classList.add('ok'); else if(k === i) z.classList.add('no'); });
+    $('main').innerHTML = html(before) + `<span class="gap done">${html(q.right)}</span>` + html(after);
+    $('result').innerHTML = `<b>${html(p.a)}</b>: ${html(p.ua[0])} · <b>${html(p.b)}</b>: ${html(p.ua[1])}<div class="sub">${html(p.tip)}</div>`;
+    $('score').textContent = right + '/' + total; Mistakes.mark({t: 'pair', id: q.id}, ok); Streak.mark(); $('next').style.display = ''; $('next').focus();
+  });
+}
+$('next').onclick = next; $('stop').onclick = finish;
+</script>
+</body>
+</html>

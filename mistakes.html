@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Мої помилки</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Повторення</div>
+      <h1>Мої помилки <em>mes erreurs</em></h1>
+      <p class="lede">Сюди потрапляє все, де ти помилився в картках, квізах і тренуваннях. Дві правильні відповіді поспіль, і запис зникає.</p>
+    </div>
+    <div class="meta"><span>у списку</span><b id="nAll">0</b></div>
+  </section>
+  <div class="units wrap" id="types"></div>
+  <div id="train" class="panel" style="display:none">
+    <div class="qstem"><div class="q" id="ask"></div><div class="big" id="main"></div><div class="sub" id="hint"></div>
+      <button class="ctrl sp" id="play" title="Прослухати" aria-label="Прослухати" style="margin:12px auto 0;display:none">🔊</button></div>
+    <form id="form" class="answer">
+      <input class="tinput" id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="напиши французькою…" aria-label="Відповідь">
+      <div id="accents"></div>
+      <button class="btn" type="submit" id="go">Перевірити</button>
+    </form>
+    <div class="qopts" id="opts"></div>
+    <div id="result" class="result" role="status" style="text-align:center"></div>
+    <div style="text-align:center"><button class="btn" id="next" style="display:none">Далі</button></div>
+    <div style="text-align:center;margin-top:14px"><button class="chip" id="stop">Завершити</button></div>
+  </div>
+  <div id="overview">
+    <button class="btn" id="start">Тренувати</button>
+    <p class="sub" id="info" style="margin:14px 0"></p>
+    <div id="list"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script src="confusables.js"></script>
+<script>
+renderChrome('mistakes');
+const $ = id => document.getElementById(id), CARDS = new Map();
+[...baseCards(), ...B1.cards, ...B2.cards].forEach(c => { const k = c.level + c.kind + c.fr; if(!CARDS.has(k)) CARDS.set(k, c); });
+const NOUNS = new Map(), PAIRS = new Map(pairItems(CONFUSABLES).map(x => [x.id, x]));
+CARDS.forEach(c => { if(c.kind === 'w'){ const n = nounCard(c.fr); if(n && !NOUNS.has(n.noun)) NOUNS.set(n.noun, {...n, ua: c.ua}); } });
+const TYPES = [['all', 'Усе'], ['word', 'Слова й вирази'], ['form', 'Форми дієслів'], ['gender', 'Le / la'], ['accent', 'Акценти'], ['pair', 'Схожі слова']];
+let type = 'all', round = null, q = null, done = false, right = 0, total = 0;
+
+/* cards marked as hard before this page existed */
+if(!localStorage.getItem('fr.mistakes.seeded')){
+  const d = Mistakes.load();
+  for(const [page, p] of Object.entries(Mistakes.PAGES)){ const [level, kind] = p.split(' ');
+    (Progress.get(page).unknown || []).forEach(fr => { const x = {t: 'word', level, kind, fr}, k = Mistakes.id(x); if(!d[k]) d[k] = {...x, n: 1, ok: 0, last: 0}; }); }
+  Mistakes.save(d); localStorage.setItem('fr.mistakes.seeded', '1');
+}
+
+/* a stored entry → what to show and how to ask; null if the card no longer exists */
+function resolve(k, x){
+  const card = CARDS.get(x.level + (x.t === 'form' ? 'v' : x.kind) + x.fr), base = {k, x, card};
+  if(x.t === 'gender'){ const n = NOUNS.get(x.noun); return n && {...base, title: n.text, sub: n.ua + ' · ' + (n.g === 'm' ? 'чоловічий рід' : 'жіночий рід'),
+    ask: 'який рід?', main: n.shown, hint: n.ua, options: ['le · un', 'la · une'], answer: n.g === 'm' ? 'le · un' : 'la · une', say: n.text}; }
+  if(x.t === 'pair'){ const p = PAIRS.get(x.id); return p && {...base, title: p.pair.a + ' / ' + p.pair.b, sub: p.pair.tip,
+    ask: 'обери слово', main: p.text, hint: '', options: shuffle([p.right, p.wrong]), answer: p.right, say: p.text.replace('___', p.right), after: p.pair.tip}; }
+  if(!card) return null;
+  if(x.t === 'form'){ const f = card.conj && card.conj[x.tense] && card.conj[x.tense][x.i]; if(!isForm(f)) return null;
+    return {...base, title: f, sub: `${card.fr} · ${x.tense} · ${card.ua}`, ask: x.tense, main: formPerson(card, x.tense, x.i) + ' + ' + card.fr, hint: card.ua, variants: formVariants(f), answer: f, say: f.replace(/[()]/g, '')}; }
+  const say = spoken(card.fr);
+  if(x.t === 'accent') return {...base, title: say, sub: card.ua, ask: 'напиши з акцентами', main: bare(say), hint: card.ua, variants: [say], answer: say, say, strict: true};
+  if(x.kind === 'x' || say.length > 32){
+    const wrong = shuffle([...CARDS.values()].filter(c => c.kind === x.kind && c.level === x.level && c.ua !== card.ua)).slice(0, 3).map(c => c.ua);
+    return {...base, title: card.fr, sub: card.ua, ask: 'що це означає?', main: card.fr, hint: '', options: shuffle([card.ua, ...wrong]), answer: card.ua, say};
+  }
+  return {...base, title: card.fr, sub: card.ua, ask: 'напиши французькою', main: card.ua, hint: '', variants: null, answer: card.fr, say};
+}
+const entries = () => Object.entries(Mistakes.load()).map(([k, x]) => resolve(k, x)).filter(Boolean).sort((a, b) => b.x.n - a.x.n || b.x.last - a.x.last);
+const chosen = list => list.filter(e => type === 'all' || e.x.t === type);
+
+function draw(){
+  const all = entries(), list = chosen(all);
+  $('nAll').textContent = all.length;
+  chipRow($('types'), TYPES.map(([t, n]) => [t, `${n} · ${t === 'all' ? all.length : all.filter(e => e.x.t === t).length}`]), v => v === type, v => { type = v; draw(); });
+  $('start').style.display = list.length ? '' : 'none';
+  $('info').textContent = list.length ? 'Зверху те, що плутаєш найчастіше.' : all.length ? 'У цій групі помилок немає.' : 'Поки що порожньо. Пройди диктант, квіз або іншу вправу, і помилки з\'являться тут.';
+  $('list').innerHTML = list.slice(0, 100).map((e, i) => `<div class="entry"><div><b>${html(e.title)}</b><div class="sub">${html(e.sub)}</div><div class="mono sub">${TYPES.find(t => t[0] === e.x.t)[1]} · помилок: ${e.x.n}</div></div>
+    <button class="ctrl sm" data-i="${i}" title="Прибрати зі списку" aria-label="Прибрати зі списку">✕</button></div>`).join('') + (list.length > 100 ? `<p class="sub">…і ще ${list.length - 100}</p>` : '');
+  $('list').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Mistakes.remove(list[b.dataset.i].k); draw(); });
+}
+function show(training){ $('train').style.display = training ? '' : 'none'; $('overview').style.display = training ? 'none' : ''; $('types').style.display = training ? 'none' : ''; }
+$('start').onclick = () => { right = total = 0; round = makeRound(chosen(entries()).slice(0, 20)); show(true); next(); };
+$('stop').onclick = finish;
+function finish(){ stopVoice(); show(false); draw(); if(total) toast(`Правильно: ${right} із ${total}`); }
+function next(){
+  const r = round.next(); if(!r) return finish();
+  q = resolve(r.k, r.x); done = false;
+  $('ask').textContent = q.ask; $('main').textContent = q.main; $('hint').textContent = q.hint; $('play').style.display = 'none';
+  $('result').innerHTML = ''; $('next').style.display = 'none';
+  $('form').style.display = q.options ? 'none' : ''; $('opts').style.display = q.options ? '' : 'none';
+  if(q.options){
+    $('opts').innerHTML = q.options.map((o, i) => `<button class="qopt" data-i="${i}">${html(o)}</button>`).join('');
+    $('opts').querySelectorAll('.qopt').forEach((b, i) => b.onclick = () => { if(done) return;
+      $('opts').querySelectorAll('.qopt').forEach((z, k) => { z.classList.add('dis'); if(q.options[k] === q.answer) z.classList.add('ok'); else if(k === i) z.classList.add('no'); });
+      answered(q.options[i] === q.answer ? 'ok' : 'no'); });
+  }else{ const i = $('input'); i.value = ''; i.readOnly = false; i.className = 'tinput'; $('go').style.display = ''; i.focus(); }
+}
+$('form').onsubmit = e => {
+  e.preventDefault(); if(done) return next();
+  const typed = $('input').value.trim(); if(!typed) return;
+  let res = q.variants ? bestCheck(typed, q.variants) : 'no';
+  if(!q.variants){ const ok = [...CARDS.values()].filter(c => c.ua === q.card.ua).flatMap(c => answerVariants(c.fr)); res = ok.includes(normAnswer(typed)) ? 'ok' : bestCheck(typed, ok); }
+  $('input').readOnly = true; $('input').classList.add(res === 'ok' ? 'ok' : 'no'); $('go').style.display = 'none';
+  answered(res, typed);
+};
+function answered(res, typed){
+  done = true; total++; const ok = res === 'ok', x = q.x; if(ok) right++;
+  if(x.t === 'word' && res !== 'accent') gradeCard(q.card, ok); else if(x.t !== 'word') { Mistakes.mark(strip(x), ok); Streak.mark(); }
+  if(!ok) round.again(q);
+  $('result').innerHTML = ok ? '✓ правильно: <b>' + html(q.answer) + '</b>'
+    : `<div>${res === 'accent' ? 'Майже! Помилка лише в акцентах.' : '✗ Неправильно.'}</div>` + (typed ? `<div class="cmp">ти: ${diffHtml(diffText(typed, q.answer).typed)}</div>` : '') + `<div class="cmp">треба: <b>${html(q.answer)}</b></div>`;
+  if(q.after) $('result').insertAdjacentHTML('beforeend', `<div class="sub">${html(q.after)}</div>`);
+  $('play').style.display = 'grid'; $('next').style.display = ''; $('next').focus();
+}
+const strip = ({n, ok, last, ...x}) => x;
+$('play').onclick = () => speakFR(q.say);
+$('next').onclick = next;
+accentBar($('accents'), $('input'));
+draw();
+</script>
+</body>
+</html>

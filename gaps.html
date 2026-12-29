@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Пропуски</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Тренування · речення</div>
+      <h1>Пропуски <em>phrases à trous</em></h1>
+      <p class="lede">Встав у речення форму дієслова або слово. Під реченням є підказка, що саме потрібно.</p>
+    </div>
+    <div class="meta"><span>рахунок</span><b id="score">0/0</b></div>
+  </section>
+
+  <div class="segbar" id="modes" style="margin-bottom:10px"></div>
+  <div class="units" id="levels"></div>
+  <div class="units" id="units"></div>
+
+  <div class="panel" style="margin-top:6px">
+    <div class="qstem">
+      <div class="q" id="ask"></div>
+      <div class="sentence" id="sentence"></div>
+      <div class="sub" id="clue"></div>
+    </div>
+    <form id="form" class="answer">
+      <input class="tinput" id="input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="що пропущено?" aria-label="Відповідь">
+      <div id="accents"></div>
+      <div id="result" class="result" role="status"></div>
+      <button class="btn" type="submit" id="go">Перевірити</button>
+      <button class="btn ghost" type="button" id="play" style="display:none">🔊 Прослухати</button>
+    </form>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script>
+renderChrome('gaps');
+const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units};
+let right = 0, total = 0;
+function count(ok){ total++; if(ok) right++; $('score').textContent = right + '/' + total; }
+const EDITO = [...B1.cards, ...B2.cards], BASE = baseCards();
+const ITEMS = {
+  v: EDITO.filter(c => c.kind === 'v').map(verbGap).filter(Boolean),
+  w: wordGaps([...BASE, ...EDITO], [...EDITO.filter(c => c.kind === 'v' && c.example).map(c => ({fr: c.example})),
+       ...[...BASE, ...EDITO].filter(c => c.kind === 'x' && /[.!?]$/.test(c.fr))]),
+};
+const f = {level: 'all', unit: 'all'};
+let mode = 'v', round = null, item = null, checked = false;
+
+/* word gaps are few, so they are not split by level */
+function start(){
+  chipRow($('modes'), [['v', `Дієслова · ${ITEMS.v.length}`], ['w', `Слова · ${ITEMS.w.length}`]], v => v === mode, v => { mode = v; start(); });
+  $('levels').style.display = mode === 'v' ? '' : 'none';
+  $('units').style.display = mode === 'v' && f.level !== 'all' ? '' : 'none';
+  round = makeRound(mode === 'v' ? ITEMS.v.filter(g => inFilter(g.card, f)) : ITEMS.w); next(false);
+}
+function next(focus = true){
+  item = round.next(); checked = false;
+  $('input').value = ''; $('input').readOnly = false; $('input').className = 'tinput'; $('result').innerHTML = '';
+  $('go').textContent = 'Перевірити'; $('play').style.display = 'none'; $('form').style.display = item ? '' : 'none';
+  if(!item){ $('ask').textContent = ''; $('sentence').textContent = 'Тут усе пройдено'; $('clue').textContent = 'Обери інший юніт або рівень.'; return; }
+  const c = item.card;
+  $('ask').textContent = mode === 'v' ? 'постав дієслово в потрібну форму' : 'встав слово';
+  $('sentence').innerHTML = html(item.before) + '<span class="gap">……</span>' + html(item.after);
+  $('clue').innerHTML = mode === 'v' ? `<b>${html(c.fr)}</b> · ${html(c.ua)}<br>${html(item.tenses.join(' або '))}`
+    : `<b>${html(item.meaning || c.ua)}</b><br>перша літера «${html(item.answer[0].toLowerCase())}», літер: ${item.answer.length}` + (item.ua ? `<br>${html(item.ua)}` : '');
+  if(focus) $('input').focus();
+}
+const full = () => item.before + item.answer + item.after;
+$('play').onclick = () => speakFR(full());
+$('form').onsubmit = e => {
+  e.preventDefault();
+  if(checked) return next();
+  const typed = $('input').value.trim(); if(!typed) return;
+  const res = checkText(typed, item.answer), d = diffText(typed, item.answer);
+  checked = true; $('input').readOnly = true; $('input').classList.add(res === 'ok' ? 'ok' : 'no');
+  $('sentence').innerHTML = html(item.before) + `<span class="gap done">${html(item.answer)}</span>` + html(item.after);
+  $('result').innerHTML = res === 'ok' ? '✓ правильно'
+    : `<div>${res === 'accent' ? 'Майже! Помилка лише в акцентах.' : '✗ Неправильно.'}</div><div class="cmp">ти: ${diffHtml(d.typed)}</div><div class="cmp">треба: <b>${diffHtml(d.want)}</b></div>`;
+  $('go').textContent = 'Далі'; $('play').style.display = '';
+  count(res === 'ok');
+  if(res !== 'ok') round.again(item);
+  const c = item.card, form = mode === 'v' && findForm(c, item.tenses[0], item.answer);
+  if(form) Mistakes.mark(form, res === 'ok');
+  else if(!item.meaning && res !== 'no') Mistakes.mark({t: 'accent', level: c.level, kind: c.kind, fr: c.fr}, res === 'ok');
+  if(res !== 'accent' && !item.meaning) gradeCard(c, res === 'ok', !!form);
+};
+accentBar($('accents'), $('input'));
+levelBar($('levels'), $('units'), ['all', 'B1', 'B2'], UNITS, f, start);
+start();
+</script>
+</body>
+</html>

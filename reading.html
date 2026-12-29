@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Читання</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <div id="library">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Тренування · тексти</div>
+      <h1>Читання <em>lecture</em></h1>
+      <p class="lede">Короткі історії, по одній на кожен юніт. Натисни на будь-яке слово, щоб побачити переклад. Слова з карток юніту підкреслено.</p>
+    </div>
+    <div class="meta"><span>прочитано</span><b id="nRead">0</b></div>
+  </section>
+    <div class="modgrid" id="shelf"></div>
+  </div>
+  <article id="book" style="display:none">
+    <div class="row" style="justify-content:space-between;margin-bottom:18px"><button class="btn ghost" id="back">← Усі історії</button><button class="btn" id="listen">▶ Слухати</button></div>
+    <div class="eyebrow" id="where"></div>
+    <h1 class="big" id="title" style="margin-bottom:4px"></h1>
+    <p class="sub" id="titleUa" style="margin-bottom:20px"></p>
+    <div class="story" id="story"></div>
+  </article>
+  <div class="gloss" id="gloss" style="display:none" role="status">
+    <button class="ctrl sm sp" id="say" title="Прослухати" aria-label="Прослухати">🔊</button>
+    <div><b id="gBase"></b><div id="gUa"></div><div class="sub" id="gNote"></div></div>
+    <button class="ctrl sm" id="gClose" title="Закрити" aria-label="Закрити">✕</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="edito.js"></script>
+<script src="edito-content.js"></script>
+<script src="edito-data-4-12.js"></script>
+<script src="edito-data-7-9.js"></script>
+<script src="edito-data-10-12.js"></script>
+<script src="edito-verbs-4-12.js"></script>
+<script src="edito-cahier-expr.js"></script>
+<script src="edito-verbs-extra.js"></script>
+<script src="edito-expr-extra.js"></script>
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="practice.js"></script>
+<script>const B1 = takeDeck('B1');</script>
+<script src="edito-b2.js"></script>
+<script src="edito-b2-words.js"></script>
+<script src="edito-b2-expr.js"></script>
+<script src="edito-b2-verbs.js"></script>
+<script>const B2 = takeDeck('B2');</script>
+<script src="readings-dict.js"></script>
+<script src="readings.js"></script>
+<script src="reading-core.js"></script>
+<script>
+renderChrome('reading');
+const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units}, GLOSS = makeGlosser([...B1.cards, ...B2.cards, ...baseCards()]);
+const KEY = 'fr.read', readSet = () => { try{ return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }catch(e){ return new Set(); } };
+const idOf = r => r.level + '-' + r.unit;
+let sentences = [], playing = false, sayText = '';
+
+function shelf(){
+  const read = readSet(); $('nRead').textContent = read.size + '/' + READINGS.length;
+  $('shelf').innerHTML = READINGS.map((r, i) => `<a class="modtile" href="#${idOf(r)}" style="min-height:130px"><div class="top"><span class="eyebrow">${r.level} · U${r.unit}</span>${read.has(idOf(r)) ? '<span class="eyebrow">✓ прочитано</span>' : ''}</div>
+    <div><h3>${html(r.title)}</h3><p>${html(r.ua)}</p></div><div class="foot"><span class="cnt">${html(UNITS[r.level][r.unit])}</span><span class="arrow">→</span></div></a>`).join('');
+}
+function open(r){
+  $('where').textContent = `Édito ${r.level} · U${r.unit} · ${UNITS[r.level][r.unit]}`; $('title').textContent = r.title; $('titleUa').textContent = r.ua;
+  sentences = []; const words = [];
+  $('story').innerHTML = storyParts(r.text).map(p => '<p>' + p.map(s => {
+    sentences.push(partsText(s).trim());
+    return `<span data-s="${sentences.length - 1}">` + s.map(x => { if(!x.word && !x.card) return html(x.t); words.push(x); return `<span class="w${x.card ? ' c' : ''}" role="button" tabindex="0" data-w="${words.length - 1}">${html(x.t)}</span>`; }).join('') + '</span>';
+  }).join('') + '</p>').join('');
+  const pickWord = el => {
+    const x = words[el.dataset.w], c = x.card && GLOSS.card(r.level, x.card), g = c ? {base: c.fr, ua: c.ua, note: 'з карток юніту'} : GLOSS.word(x.t);
+    $('story').querySelectorAll('.on').forEach(e => e.classList.remove('on')); el.classList.add('on');
+    $('gBase').textContent = x.t.toLowerCase() === g.base.toLowerCase() ? x.t : x.t + ' → ' + g.base; $('gUa').textContent = g.ua; $('gNote').textContent = g.note || '';
+    sayText = x.t; $('gloss').style.display = '';
+  };
+  $('story').onclick = e => { const el = e.target.closest('.w'); if(el){ stop(); pickWord(el); } };
+  $('story').onkeydown = e => { if(e.key === 'Enter' && e.target.dataset.w) pickWord(e.target); };
+}
+function closeGloss(){ $('gloss').style.display = 'none'; $('story').querySelectorAll('.on').forEach(e => e.classList.remove('on')); }
+function stop(){ stopVoice(); playing = false; $('listen').textContent = '▶ Слухати'; $('story').querySelectorAll('.saying').forEach(e => e.classList.remove('saying')); }
+function play(i){
+  $('story').querySelectorAll('.saying').forEach(e => e.classList.remove('saying'));
+  if(i >= sentences.length) return stop();
+  const el = $('story').querySelector(`[data-s="${i}"]`); el.classList.add('saying'); el.scrollIntoView({block: 'nearest', behavior: 'smooth'});
+  speakFR(sentences[i], null, () => setTimeout(() => { if(playing) play(i + 1); }, 250));
+}
+$('listen').onclick = () => { if(playing) return stop(); closeGloss(); playing = true; $('listen').textContent = '■ Зупинити'; play(0); };
+$('say').onclick = () => { stop(); speakFR(sayText); };
+$('gClose').onclick = closeGloss;
+$('back').onclick = () => { location.hash = ''; };
+function route(){
+  stop(); closeGloss();
+  const r = READINGS.find(x => idOf(x) === location.hash.slice(1));
+  $('library').style.display = r ? 'none' : ''; $('book').style.display = r ? '' : 'none';
+  if(r){ open(r); const s = readSet(); s.add(idOf(r)); localStorage.setItem(KEY, JSON.stringify([...s])); } else shelf();
+  window.scrollTo(0, 0);
+}
+window.addEventListener('hashchange', route); route();
+</script>
+</body>
+</html>
