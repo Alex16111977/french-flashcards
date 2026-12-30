@@ -163,7 +163,10 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();document.getElementById('inner').classList.toggle('flip')}
   else if(e.key==='ArrowUp'){if(cards[i])speakFR(cardVoice(cards[i].fr.replace(/ \([^)]*\)(?!\p{L})/gu,'')))}
 });
-load();
+const back=Place.resume(PAGE);
+if(back&&EDITO_WORDS.some(w=>w.fr===back.fr&&(back.unit==='all'||w.unit===back.unit)&&(!back.theme||w.theme===back.theme))){ unit=back.unit; theme=back.theme; load(); go(cards.findIndex(c=>c.fr===back.fr)); }
+else load();
+Place.detail=()=>reviewMode||!cards.length?null:{unit,theme,fr:cards[i].fr,text:(theme||document.querySelector('#units .active').textContent)+' · '+cards[i].fr};
 </script>
 </body>
 </html>

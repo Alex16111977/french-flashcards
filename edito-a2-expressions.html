@@ -147,7 +147,10 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();document.getElementById('inner').classList.toggle('flip')}
   else if(e.key==='ArrowUp'){if(cards[i])speakFR(cardVoice(cards[i].fr.replace(/ \([^)]*\)(?!\p{L})/gu,'')))}
 });
-render();
+const back=Place.resume(PAGE);
+if(back&&EDITO_EXPR.some(e=>e.fr===back.fr&&(back.cat==='all'||catOf(e)===back.cat))){ cat=back.cat; applyCat(); go(cards.findIndex(c=>c.fr===back.fr)); }
+else render();
+Place.detail=()=>reviewMode||!cards.length?null:{cat,fr:cards[i].fr,text:document.querySelector('#cats .active').textContent+' · '+cards[i].fr};
 </script>
 </body>
 </html>

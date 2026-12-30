@@ -110,6 +110,90 @@ function renderChrome(activeId){
   </div>`;
   aside.innerHTML = html;
   document.getElementById('themeBtn').onclick = e => { toggleTheme(); e.target.textContent = themeText(); };
+  document.body.dataset.page = document.getElementById('okBtn') ? 'cards' : /quiz$/.test(activeId) ? 'quiz' : activeId;
+  renderTabs(activeId);
+  Place.watch(activeId);
+  if(document.getElementById('okBtn')) swipeCards();
+}
+
+/* the phone layout: the same width as in styles.css */
+const PHONE = matchMedia('(max-width:860px)');
+
+/* bottom bar, shown on phones only */
+function renderTabs(activeId){
+  const saved = Place.load(), levelOf = /^edito/.test(activeId) && activeId !== 'edito-listen' ? Place.levelOf(activeId) : null;   // '' is B1
+  const cardsId = levelOf !== null ? (saved.cards && Place.levelOf(saved.cards.id) === levelOf ? saved.cards.id : 'edito'+levelOf+'-words') : saved.cards ? saved.cards.id : 'edito-a1-words';
+  const quizId = 'edito'+(levelOf !== null ? levelOf : Place.levelOf((saved.quiz||saved.cards||{id:'edito-a1'}).id))+'-quiz';
+  const now = document.getElementById('okBtn') ? 'cards' : /quiz$/.test(activeId) ? 'quiz' : activeId;
+  const tab = (id, page, ic, label) => `<a href="${pageOf(page).href}${id==='cards'||id==='quiz'?'#go':''}" ${now===id?'class="on" aria-current="page"':''}><i>${ic}</i>${label}</a>`;
+  const nav = document.createElement('nav');
+  nav.className = 'tabbar';
+  nav.innerHTML = tab('index','index','⌂','Дім') + tab('cards',cardsId,'▤','Картки') + tab('quiz',quizId,'?','Квіз') + tab('edito-listen','edito-listen','♪','Слухати') + '<button type="button" id="menuTab" aria-expanded="false"><i>☰</i>Меню</button>';
+  document.body.appendChild(nav);
+  const aside = document.getElementById('chrome-sidebar'), btn = document.getElementById('menuTab'), mask = document.getElementById('sidebar-mask');
+  btn.onclick = () => { document.getElementById('burger').click(); if(aside.classList.contains('open')){ const a = aside.querySelector('.navlink.active'); if(a) a.scrollIntoView({block:'center'}); } };
+  new MutationObserver(() => { const open = aside.classList.contains('open'); btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open); }).observe(aside, {attributes:true, attributeFilter:['class']});
+}
+const pageOf = id => PAGES.find(p => p.id === id);
+
+/* Where the learner stopped: the last page they used, the last cards and the last quiz.
+   A page with cards sets Place.detail (what to keep) and reads it back with Place.resume, only when opened with #go. */
+const Place = {
+  KEY:'fr.place', SKIP:['index','search','edito-a1','edito-a2','edito','edito-b2'], detail:null,
+  load(){ try{ return JSON.parse(localStorage.getItem(this.KEY)||'{}') || {}; }catch(e){ return {}; } },
+  levelOf(id){ return (id.match(/^edito(-(?:a1|a2|b2))/)||[])[1] || ''; },
+  save(id){
+    const d = this.detail ? this.detail() : {};
+    if(!d) return;                       // a review queue is not a place to return to
+    const all = this.load(), x = {id, ...d};
+    all.last = x;
+    if(document.body.dataset.page === 'cards') all.cards = x;
+    if(document.body.dataset.page === 'quiz') all.quiz = x;
+    localStorage.setItem(this.KEY, JSON.stringify(all));
+  },
+  watch(id){
+    if(this.SKIP.includes(id)) return;
+    let used = false;                    // just opening a page does not lose the old place
+    const use = () => { used = true; setTimeout(() => this.save(id), 350); };
+    document.getElementById('chrome-main').addEventListener('click', use);
+    document.addEventListener('keydown', e => { if(!e.metaKey && !e.ctrlKey && !e.altKey && e.key !== 'Tab') use(); });
+    addEventListener('pagehide', () => { if(used) this.save(id); });
+  },
+  resume(id){
+    if(location.hash !== '#go') return null;
+    const all = this.load();
+    return [all.last, all.cards, all.quiz].find(x => x && x.id === id) || null;
+  },
+};
+
+/* a finger moves the card: right = «знаю», left = «складно» */
+function swipeCards(){
+  const card = document.getElementById('card'), inner = document.getElementById('inner');
+  if(PHONE.matches) card.querySelectorAll('.hint').forEach(h => h.textContent = 'торкнись — перевернути · ← складно · знаю →');
+  let x0 = 0, y0 = 0, dx = 0, on = false, drag = false, busy = false;
+  const put = (x, move) => { card.style.transition = move ? 'transform .2s, opacity .2s' : 'none'; card.style.transform = x ? `translateX(${x}px) rotate(${x/28}deg)` : ''; };
+  const mark = x => { card.classList.toggle('sw-ok', x > 25); card.classList.toggle('sw-no', x < -25); };
+  const back = () => { on = drag = false; mark(0); put(0, true); };
+  card.addEventListener('pointerdown', e => { if(busy || !e.isPrimary || e.pointerType === 'mouse' || e.target.closest('.vb-tenses')) return; on = true; drag = false; dx = 0; x0 = e.clientX; y0 = e.clientY; });
+  card.addEventListener('pointermove', e => {
+    if(!on || !e.isPrimary) return;
+    dx = e.clientX - x0;
+    if(!drag){ if(Math.abs(dx) < 10) return; if(Math.abs(dx) < Math.abs(e.clientY - y0)){ on = false; return; } drag = true; }
+    put(dx, false); mark(dx);
+  });
+  card.addEventListener('pointercancel', () => { if(on) back(); });
+  card.addEventListener('pointerup', e => {
+    if(!on || !e.isPrimary) return;
+    if(!drag || Math.abs(dx) < Math.min(90, card.offsetWidth * .25)){ if(drag) swallowClick(); back(); return; }
+    swallowClick(); on = drag = false; busy = true;
+    put(Math.sign(dx) * innerWidth, true); card.style.opacity = 0;
+    document.getElementById(dx > 0 ? 'okBtn' : 'noBtn').click();
+    setTimeout(() => {                   // the page has put the next card in: show it without turning the old one back
+      inner.style.transition = 'none'; mark(0); put(0, false); void card.offsetWidth;
+      card.style.transition = 'opacity .15s'; card.style.opacity = ''; inner.style.transition = ''; busy = false;
+    }, 260);
+  });
+  function swallowClick(){ const stop = e => { e.stopPropagation(); e.preventDefault(); }; card.addEventListener('click', stop, {capture:true, once:true}); setTimeout(() => card.removeEventListener('click', stop, {capture:true}), 60); }
 }
 
 /* TTS via Google Translate speak endpoint (works in Chrome when served) */

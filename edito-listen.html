@@ -38,12 +38,14 @@
     <div class="lgroup" id="themeGroup"><span class="kicker">Тема слів</span><div class="units wrap" id="themes"></div><p class="note" id="themeNote"></p></div>
     <div class="lgroup"><span class="kicker">Що слухати</span><div class="units" id="kinds"></div></div>
     <div class="lgroup"><span class="kicker">Які картки</span><div class="units" id="source"></div><p class="note" id="weakNote"></p></div>
+    <details class="lset" id="style" open><summary><span class="kicker">Налаштування звучання</span><span id="styleSum"></span></summary>
     <div class="lgroup"><span class="kicker">Режим</span><div class="units" id="order"></div><p class="note" id="orderNote"></p></div>
     <div class="lgroup"><span class="kicker">Пауза, щоб пригадати</span><div class="units" id="think"></div></div>
     <div class="lgroup"><span class="kicker" id="repsLabel"></span><div class="units" id="reps"></div></div>
+    </details>
     <div class="lgroup"><span class="kicker">Тривалість</span><div class="units" id="mins"></div></div>
-    <button class="btn" id="make">Створити</button>
-    <p class="mono" id="status" role="status" style="margin-top:12px;min-height:20px;color:var(--mute)"></p>
+    <div class="makebar"><button class="btn" id="make">Створити</button>
+    <p class="mono" id="status" role="status" style="margin-top:12px;min-height:20px;color:var(--mute)"></p></div>
   </div>
 
   <div class="panel" id="player" style="display:none">
@@ -127,6 +129,8 @@ function draw(){
   $('repsLabel').textContent=style.order==='ua'?'Скільки разів звучить відповідь':'Скільки разів повторити французькою в кінці';
   set('reps','reps',[[1,'1 раз'],[2,'2 рази'],[3,'3 рази']]);
 
+  $('styleSum').textContent=[style.order==='ua'?'UA → FR':'FR → UA → FR', 'пауза '+$('think').querySelector('.active').textContent.toLowerCase(), $('reps').querySelector('.active').textContent].join(' · ');
+
   $('mins').innerHTML=[5,15,30,60].map(m=>chip(opt.min===m,m,m+' хв')).join('');
   bind('mins',v=>{ opt.min=+v; });
 
@@ -197,6 +201,9 @@ function showCue(t){
 }
 $('audio').ontimeupdate=()=>showCue($('audio').currentTime);
 
+// on a phone the rarely changed settings are folded; on a wide screen they are always open
+const fold=()=>{ $('style').open=!PHONE.matches; };
+PHONE.addEventListener('change',fold); fold();
 draw();
 </script>
 </body>

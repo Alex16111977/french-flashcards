@@ -27,6 +27,8 @@
     </div>
   </header>
 
+  <a class="resume" id="resume" hidden><span><small>Продовжити</small><b id="resumeName"></b><em id="resumeText"></em></span><span class="go">→</span></a>
+
   <div class="row" style="justify-content:space-between;margin-bottom:4px">
     <span class="eyebrow">Обери модуль</span>
     <span class="eyebrow" style="color:var(--rule-2)">18 розділів</span>
@@ -131,6 +133,14 @@ document.getElementById('modules').innerHTML = modules.map(m=>`
     </div>
   </a>
 `).join('');
+
+const place = Place.load().last, placePage = place && pageOf(place.id);
+if(placePage){
+  document.getElementById('resume').href = placePage.href + '#go';
+  document.getElementById('resumeName').textContent = (/^edito-?/.test(place.id) && place.id !== 'edito-listen' ? placePage.sec + ' · ' : '') + placePage.label;
+  document.getElementById('resumeText').textContent = place.text || '';
+  document.getElementById('resume').hidden = false;
+}
 
 const all = allWords();
 document.getElementById('totalWords').textContent = all.length;

@@ -148,6 +148,10 @@ document.querySelectorAll('#modes .chip').forEach(b=>b.onclick=()=>{
 });
 document.getElementById('restart').onclick=()=>{right=0;total=0;setScore();next();};
 
+const back=Place.resume('edito-b2-quiz');
+if(back){ if(allUnits.includes(back.unit)) unit=back.unit;
+  const m=document.querySelector(`#modes .chip[data-m="${back.mode}"]`); if(m){ document.querySelector('#modes .active').classList.remove('active'); m.classList.add('active'); mode=back.mode; } }
+Place.detail=()=>({unit,mode,text:document.querySelector('#units .active').textContent});
 buildPool(); setScore(); next();
 </script>
 </body>

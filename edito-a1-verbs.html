@@ -166,7 +166,10 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='ArrowDown'||e.key===' '){e.preventDefault();document.getElementById('inner').classList.toggle('flip')}
   else if(e.key==='ArrowUp'){if(cards[i])speakFR(cards[i].fr)}
 });
-render();
+const back=Place.resume(PAGE);
+if(back&&EDITO_VERBS.some(v=>v.fr===back.fr&&(back.unit==='all'||v.unit===back.unit))){ unit=back.unit; applyUnit(); go(cards.findIndex(c=>c.fr===back.fr)); }
+else render();
+Place.detail=()=>reviewMode||!cards.length?null:{unit,fr:cards[i].fr,text:document.querySelector('#units .active').textContent+' · '+cards[i].fr};
 </script>
 </body>
 </html>
