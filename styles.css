@@ -546,6 +546,35 @@ button{font:inherit;color:inherit}
 .method .gtable{display:table;white-space:normal}
 .method .gtable th,.method .gtable td{padding:9px 10px;vertical-align:top}
 
+/* cards: hard-card counter as a button, undo; quiz: next question */
+.stat{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border:1px solid var(--rule-2);border-radius:999px;background:none;font:inherit;cursor:pointer;color:inherit}
+.statstrip .stat{margin:-6px 0}
+.stat:hover{border-color:var(--ink)}
+.stat.on{background:var(--accent-soft);border-color:var(--accent);color:var(--ink)}
+.undo{position:fixed;left:50%;top:8px;transform:translate(-50%,-70px);opacity:0;visibility:hidden;transition:transform .25s,opacity .25s,visibility .25s;z-index:101;
+  display:flex;align-items:center;gap:6px;padding:4px 6px 4px 18px;border-radius:999px;background:var(--ink);color:var(--on-ink);font-weight:600;font-size:14px;white-space:nowrap}
+.undo.show{transform:translate(-50%,0);opacity:1;visibility:visible}
+.undo button{border:0;border-radius:999px;background:none;padding:0 14px;min-height:40px;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ctrl:is(.ok,.no) small{font:600 11px/1 'Manrope';letter-spacing:0}
+.fc-controls .ctrl:is(.ok,.no){width:auto;min-width:68px;height:54px;align-content:center;gap:4px;line-height:1.1}
+.ende{display:none;margin-top:16px;color:var(--ink-2);font-size:16px;text-align:center}
+[data-dir=ua] .ende{display:block}
+.bc-face.back .hint{display:none}
+[data-dir=ua] .tri{align-items:center}
+[data-dir=ua] .tri .row3{display:block;text-align:center}
+[data-dir=ua] .tri .row3:not(:first-child),[data-dir=ua] .tri .flag{display:none}
+[data-dir=ua] .tri .val{font-size:clamp(22px,5vw,38px)}
+.finished :is(.qstem,.qopts,form,.nextq){display:none!important}
+#sum{display:none}
+.finished #sum{display:block;text-align:center}
+#sum .entry{text-align:left}
+#sum .sub{margin-bottom:8px}
+.sumbtns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
+.sumbtns .btn{min-height:46px;justify-content:center}
+.nextq{text-align:center}
+.nextq .btn{margin-top:12px;min-height:44px;min-width:160px;justify-content:center;scroll-margin-bottom:90px}
+.nextq .btn[hidden]{display:none}
+
 /* ============================================================
    Phone: bottom bar, one-screen cards, short quiz and listening
 ============================================================ */
@@ -582,7 +611,7 @@ button{font:inherit;color:inherit}
   :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead{grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding-bottom:10px;margin-bottom:8px}
   :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead .lede{display:none}
   :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead h1{font-size:23px}
-  :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead .kicker{font-size:10px;letter-spacing:.06em;margin-bottom:3px}
+  :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead .kicker{font-size:10px;letter-spacing:.06em;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead .meta{display:grid;grid-template-columns:auto auto;gap:0 8px;align-items:baseline;margin:0;font-size:10px;letter-spacing:.04em;text-align:right}
   :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead .meta span{margin:0!important}
   :is([data-page=cards],[data-page=quiz],[data-page=edito-listen]) .pagehead .meta b{font-size:16px;margin:0}
@@ -592,11 +621,9 @@ button{font:inherit;color:inherit}
   /* cards: the card takes the room that is left, the answer buttons stay under the thumb */
   [data-page=cards] .main{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;padding:12px 16px calc(var(--bar) + var(--safe) + 72px)}
   [data-page=cards] .main>*{flex:none}
-  [data-page=cards] .statstrip{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:8px 6px;padding:0;margin:4px 0 8px;border:0;background:none}
-  [data-page=cards] .statstrip>span[style]{display:none}
-  [data-page=cards] .statstrip .btn{grid-column:span 2;justify-content:center;padding:0 8px;min-height:40px;white-space:nowrap;min-width:0}
-  [data-page=cards] #reviewBtn{grid-column:1/3}
-  [data-page=cards] #shuffleBtn{grid-column:3/5}
+  [data-page=cards] .statstrip{display:flex;justify-content:space-between;gap:8px 6px;padding:0;margin:4px 0 8px;border:0;background:none}
+  [data-page=cards] .statstrip>span[style]{flex:0 0 100%!important;height:0}
+  [data-page=cards] .statstrip .btn{flex:1 1 auto;font-size:clamp(11.5px,3.65vw,14px);justify-content:center;padding:0 6px;min-height:40px;white-space:nowrap;min-width:0}
   [data-page=cards] .vb-tenses{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;width:100%;margin-bottom:8px;scrollbar-width:none;touch-action:pan-x}
   [data-page=cards] .vb-tense{flex:none;font-size:12px;padding:9px 11px}
   [data-page=cards] .vb-grid{gap:0}
@@ -609,9 +636,15 @@ button{font:inherit;color:inherit}
   [data-page=cards] .bc-face .hint{position:static;margin-top:14px;text-align:center;font-size:11px}
   [data-page=cards] .prog{margin:8px 0 0}
   [data-page=cards] .fc-controls{position:fixed;left:0;right:0;bottom:calc(var(--bar) + var(--safe));z-index:20;margin:0;padding:8px 16px;gap:8px;background:var(--bg)}
-  [data-page=cards] .ctrl{height:48px;flex:none}
+  [data-page=cards] .statstrip:has(#dirBtn) .lab{display:none}
+  [data-page=cards] .statstrip{font-size:clamp(11px,3.4vw,13px);white-space:nowrap}
+  [data-page=cards] .statstrip b{margin-left:2px}
+  [data-page=cards] .stat{gap:3px}
+  [data-page=cards] .stat{padding:4px 7px}
+  [data-page=cards] .statstrip .dot{margin-right:3px}
+  [data-page=cards] .ctrl{height:50px;flex:none}
   [data-page=cards] .ctrl.sm{width:40px}
-  [data-page=cards] .ctrl:is(.ok,.no){flex:1;font-size:22px}
+  [data-page=cards] .fc-controls .ctrl:is(.ok,.no){flex:1;min-width:0;height:50px;font-size:20px;gap:3px}
   .bc-wrap::after{position:absolute;top:14px;z-index:2;padding:6px 14px;border-radius:999px;font:700 15px 'Manrope'}
   .bc-wrap:is(.sw-ok,.sw-no){position:relative}
   .bc-wrap.sw-ok::after{content:"✓ знаю";left:14px;background:var(--pastel-mint);color:var(--t-green);border:1px solid var(--b-mint)}
@@ -644,4 +677,8 @@ button{font:inherit;color:inherit}
   .makebar #status{margin:6px 0 0!important;min-height:0!important;font-size:12px}
   .makebar #status:empty{display:none}
   #player{scroll-margin-bottom:calc(var(--bar) + var(--safe) + 110px)}
+}
+@media(max-width:380px){
+  [data-page=cards] .statstrip>span:has(#streak),[data-page=cards] .statstrip .dot{display:none}
+  [data-page=cards] .statstrip{column-gap:4px}
 }

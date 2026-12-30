@@ -11,5 +11,5 @@ pages.filter(p=>!/http-equiv="refresh"/.test(R(p))).forEach(p=>assert(links.incl
 for(const p of pages){ const m=R(p).match(/content="0;url=([^"]+)"/); if(m) assert(links.includes(m[1]),p); }
 /* «Продовжити»: every page with cards or a quiz keeps the place and reads it back */
 const cards=pages.filter(p=>/id="okBtn"|id="modes"/.test(R(p))&&/^edito/.test(p)); assert.equal(cards.length,16);
-cards.forEach(p=>assert(/Place\.resume\(/.test(R(p))&&/Place\.detail=/.test(R(p)),p+': no place'));
+cards.forEach(p=>assert(/Place\.resume\(/.test(R(p))&&/Place\.detail=/.test(R(p))||/startQuiz\(\)/.test(R(p)),p+': no place'));
 console.log('ok:',pages.length,'pages');

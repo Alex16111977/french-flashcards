@@ -16,8 +16,8 @@
       <p class="lede">Словник, граматика, діалоги та квізи з українським перекладом. Прогрес зберігається автоматично.</p>
     </div>
     <div class="meta">
-      <span class="k">усього слів</span>
-      <span class="v" id="totalWords">—</span>
+      <span class="k">вчу зараз</span>
+      <span class="v" id="totalLearn">—</span>
       <div class="row" style="margin-top:10px;justify-content:flex-end">
         <div>
           <span class="k">вивчено</span>
@@ -143,10 +143,10 @@ if(placePage){
 }
 
 const all = allWords();
-document.getElementById('totalWords').textContent = all.length;
-let known = 0;
-for(const p of ['edito-a1-words','edito-a2-words']) known += (Progress.get(p).known||[]).length;
-document.getElementById('totalKnown').textContent = known;
+const sum = {learning:0, known:0};   // words, expressions and verbs of every level
+for(const page of Object.keys(Mistakes.PAGES)) for(const c of Object.values(SRS.load(page))) sum[SRS.stage(c)]++;
+document.getElementById('totalLearn').textContent = sum.learning;
+document.getElementById('totalKnown').textContent = sum.known;
 
 const day = Math.floor(Date.now()/86400000);
 const w = all[day % all.length];

@@ -18,14 +18,29 @@ const SRS = {
   review(deck, k, grade){
     const d = this.load(deck), now = Date.now();
     let c = d[k] || {box:0, reps:0};
-    c.box  = grade==='good' ? Math.min(c.box+1, this.INTERVALS.length-1) : 0;
-    c.reps = (c.reps||0)+1;
-    c.last = now;
-    c.due  = now + this.INTERVALS[c.box];
+    Object.assign(c, this.plan(c, grade, now), {reps:(c.reps||0)+1, last:now});
     d[k] = c; this.save(deck, d);
     Streak.mark();
     return c;
   },
+
+  /* where a grade puts a card. Knowing it again before its time proves nothing new: box and date stay */
+  plan(c, grade, now){
+    if(grade==='good' && c.box>0 && c.due>now) return {box:c.box, due:c.due};
+    const box = grade==='good' ? Math.min(c.box+1, this.INTERVALS.length-1) : 0;
+    return {box, due:now + this.INTERVALS[box]};
+  },
+  /* the same as words: "10 хв", "3 дні" */
+  waitText(deck, k, grade){
+    const now = Date.now(), ms = this.plan(this.load(deck)[k] || {box:0}, grade, now).due - now;
+    if(ms < 3600000) return Math.max(1, Math.round(ms/60000))+' хв';
+    if(ms < DAY*.95) return Math.round(ms/3600000)+' год';
+    const n = Math.round(ms/DAY), t = n%100, u = n%10;
+    return n+(u===1 && t!==11 ? ' день' : u>1 && u<5 && (t<12 || t>14) ? ' дні' : ' днів');
+  },
+  /* «вивчено»: remembered three times, each time after the pause was over */
+  LEARNED: 3,
+  stage(c){ return !c ? 'fresh' : c.box>=this.LEARNED ? 'known' : 'learning'; },
 
   isDue(deck, k){ const c = this.load(deck)[k]; return !c || c.due <= Date.now(); },
   // cards already seen and now due for review
@@ -44,7 +59,7 @@ const SRS = {
   stats(deck, keys){
     const d = this.load(deck), now = Date.now();
     let seen=0, due=0, learned=0;
-    keys.forEach(k=>{ const c=d[k]; if(c){ seen++; if(c.due<=now) due++; if(c.box>=3) learned++; } });
+    keys.forEach(k=>{ const c=d[k]; if(c){ seen++; if(c.due<=now) due++; if(c.box>=this.LEARNED) learned++; } });
     return { total:keys.length, seen, due, learned, fresh:keys.length-seen };
   },
 };

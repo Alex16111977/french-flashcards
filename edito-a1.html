@@ -30,7 +30,7 @@
       <h2>Сьогодні</h2><span class="eyebrow">прогрес зберігається у браузері</span>
     </div>
     <div class="statstrip" style="margin:6px 0 16px">
-      <span>серія 🔥 <b id="hStreak">0</b> дн.</span>
+      <span>днів поспіль 🔥 <b id="hStreak">0</b></span>
       <span>повторено сьогодні <b id="hToday">0</b></span>
       <span>пора повторити <b id="hDue">0</b></span>
     </div>
@@ -99,9 +99,9 @@ document.getElementById('unitList').innerHTML = Object.entries(EDITO_UNITS).map(
 }).join('');
 
 /* ---- today / streak ---- */
-const dueAll = SRS.queue('edito-a1-words',EDITO_WORDS.map(w=>w.fr),20).length
-             + SRS.queue('edito-a1-expr', EDITO_EXPR.map(e=>e.fr),20).length
-             + SRS.queue('edito-a1-verbs',EDITO_VERBS.map(v=>v.fr),20).length;
+const dueAll = SRS.dueKeys('edito-a1-words',EDITO_WORDS.map(w=>w.fr)).length
+             + SRS.dueKeys('edito-a1-expr', EDITO_EXPR.map(e=>e.fr)).length
+             + SRS.dueKeys('edito-a1-verbs',EDITO_VERBS.map(v=>v.fr)).length;
 document.getElementById('hStreak').textContent=Streak.current();
 document.getElementById('hToday').textContent=Streak.todayCount();
 document.getElementById('hDue').textContent=dueAll;
