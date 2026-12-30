@@ -27,7 +27,7 @@ function baseCards(){
 
 /* ---- repetition: the same storage as the card pages ---- */
 const DECK_KIND = {w: '-words', x: '-expr', v: '-verbs'};
-const deckName = (level, kind) => level === 'A' ? null : 'edito' + (level === 'B2' ? '-b2' : '') + DECK_KIND[kind];
+const deckName = (level, kind) => level === 'A' ? null : 'edito' + (level === 'B1' ? '' : '-' + level.toLowerCase()) + DECK_KIND[kind];
 /* quiet: the mistake is already listed in another form (a verb tense, for example) */
 function gradeCard(card, ok, quiet){
   const deck = card.deck ? card.deck + DECK_KIND[card.kind] : deckName(card.level, card.kind);

@@ -1,9 +1,9 @@
-/* Records every Édito B1/B2 card:  VOICES_DIR=<folder> node tools/build-audio.js   (needs ffmpeg)
+/* Records every card of the sections A1–B2:  VOICES_DIR=<folder> node tools/build-audio.js   (needs ffmpeg)
    VOICES_DIR holds the voice models and two Python environments, see tools/README.md.
    Result: audio/<id>.mp3 = French clip + Ukrainian clip; edito-audio.js = catalogue for the page. */
 const fs = require('fs'), path = require('path'), crypto = require('crypto');
 const {spawn, execFile} = require('child_process'), run = require('util').promisify(execFile);
-const {loadDeck, sayFr, sayUa} = require('./speech-text.js');
+const {LEVELS, loadDeck, sayFr, sayUa} = require('./speech-text.js');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'audio'), V = process.env.VOICES_DIR;
 if(!V || !fs.existsSync(V)){ console.error('Set VOICES_DIR, see tools/README.md'); process.exit(1); }
 const RATE = 24000, KBPS = 64, PARTS = 3;
@@ -45,7 +45,7 @@ const encode = pcm => new Promise((ok, bad) => { const c = execFile('ffmpeg', ['
 
 (async () => {
   const rows = [], jobs = {fr: {}, ua: {}}, clips = new Map();
-  for(const level of ['B1', 'B2']){
+  for(const level of LEVELS){
     const deck = loadDeck(level);
     for(const kind of ['w', 'x', 'v']) for(const c of deck[kind]){
       const t = {fr: sayFr(c.fr), ua: sayUa(c.ua)}, r = {fr: hash(t.fr, 12), ua: hash(t.ua, 12)};

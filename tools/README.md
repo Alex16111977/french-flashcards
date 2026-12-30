@@ -1,6 +1,6 @@
 # Road audio («Слухати»)
 
-`VOICES_DIR=<folder> node tools/build-audio.js` records all Édito B1/B2 cards and writes `audio/` and `edito-audio.js`.
+`VOICES_DIR=<folder> node tools/build-audio.js` records all A1–B2 cards and writes `audio/` and `edito-audio.js`.
 Run it after changing card texts, then `node tests/edito-listen.test.js`. Only new or changed texts are recorded and written.
 
 `VOICES_DIR` (about 3.5 GB, not in the repo) contains:

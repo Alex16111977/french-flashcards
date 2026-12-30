@@ -10,11 +10,11 @@ const thinkSec = (r, bps, st) => st.think + (st.order === 'ua' ? r[6]/bps : 0);
 
 const shuffled = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
 
-/* the cards for the chosen level, unit, themes (words only, empty = all) and kinds, without repeats */
-function listenPool(rows, {level, unit, themes, kinds, weak}){
+/* the cards for the chosen levels, unit, themes (words only, empty = all) and kinds, without repeats */
+function listenPool(rows, {levels, unit, themes, kinds, weak}){
   const seen=new Set();
   return rows.filter(r=>{
-    if((level!=='all' && r[0]!==level) || (unit!=='all' && r[2]!==unit) || !kinds.has(r[1]) || (themes && themes.size && !themes.has(r[8])) || (weak && !weak(r[0],r[1],r[3]))) return false;
+    if(!levels.has(r[0]) || (unit!=='all' && r[2]!==unit) || !kinds.has(r[1]) || (themes && themes.size && !themes.has(r[8])) || (weak && !weak(r[0],r[1],r[3]))) return false;
     const k=r[3].toLowerCase(); if(seen.has(k)||seen.has(r[5])) return false;   // same text or same sound
     seen.add(k).add(r[5]); return true;
   });

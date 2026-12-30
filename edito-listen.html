@@ -25,7 +25,7 @@
 <div class="shell">
   <section class="pagehead">
     <div>
-      <div class="kicker">Édito B1 · B2 · У дорозі</div>
+      <div class="kicker">Édito A1 – B2 · У дорозі</div>
       <h1>Слухати <em>écouter</em></h1>
       <p class="lede">Запис для дороги зі слів, виразів і дієслів. Обери картки, порядок мов і темп. Кожен новий запис має інший порядок карток.</p>
     </div>
@@ -33,7 +33,7 @@
   </section>
 
   <div class="panel">
-    <div class="lgroup"><span class="kicker">Рівень</span><div class="units" id="levels"></div></div>
+    <div class="lgroup"><span class="kicker">Рівень</span><div class="units" id="levels"></div><p class="note" id="levelNote"></p></div>
     <div class="lgroup" id="unitGroup"><span class="kicker">Юніт</span><div class="units" id="units"></div></div>
     <div class="lgroup" id="themeGroup"><span class="kicker">Тема слів</span><div class="units wrap" id="themes"></div><p class="note" id="themeNote"></p></div>
     <div class="lgroup"><span class="kicker">Що слухати</span><div class="units" id="kinds"></div></div>
@@ -62,6 +62,7 @@
 <script>const UNITS_B1 = {...EDITO_UNITS};</script>
 <script src="edito-b2.js"></script>
 <script>const UNITS_B2 = {...EDITO_UNITS};</script>
+<script src="basic.js"></script>
 <script src="edito-audio.js"></script>
 <script src="edito-listen.js"></script>
 <script src="edito-srs.js"></script>
@@ -71,7 +72,9 @@
 renderChrome('edito-listen');
 const $=id=>document.getElementById(id);
 const KINDS={w:'Слова', x:'Вирази', v:'Дієслова'};
-const opt={level:'all', unit:'all', themes:new Set(), kinds:new Set(['w','x','v']), min:30, source:'all'};
+const LEVELS=['A1','A2','B1','B2'], UNITS={...BASIC_UNITS, B1:UNITS_B1, B2:UNITS_B2};
+const opt={levels:new Set(LEVELS), unit:'all', themes:new Set(), kinds:new Set(['w','x','v']), min:30, source:'all'};
+const oneLevel=()=>opt.levels.size===1?[...opt.levels][0]:null;   // units belong to one level
 const STYLE_KEY='edito.listen.style', style={order:'fr', think:1.8, reps:1, speed:1};
 try{ Object.assign(style, JSON.parse(localStorage.getItem(STYLE_KEY)||'{}')); }catch(e){}
 let made=null;   // the style of the recording that is loaded
@@ -83,14 +86,18 @@ const chip=chipHtml;
 function bind(id,fn){ $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ if(!busy){ fn(b.dataset.v); draw(); } }); }
 
 function draw(){
-  $('levels').innerHTML=[['all','B1 і B2'],['B1','B1'],['B2','B2']].map(([v,t])=>chip(opt.level===v,v,t)).join('');
-  bind('levels',v=>{ opt.level=v; opt.unit='all'; opt.themes.clear(); });
+  const all=opt.levels.size===LEVELS.length;
+  $('levels').innerHTML=chip(all,'all','Усі')+LEVELS.map(l=>chip(!all&&opt.levels.has(l),l,l)).join('');
+  // from "all", a level starts a new choice; after that levels are added and removed
+  bind('levels',v=>{ if(v==='all'||all) opt.levels=new Set(v==='all'?LEVELS:[v]); else if(!opt.levels.delete(v)) opt.levels.add(v); else if(!opt.levels.size) opt.levels=new Set(LEVELS);
+    opt.unit='all'; opt.themes.clear(); });
 
-  $('unitGroup').style.display=opt.level==='all'?'none':'';
-  const names=opt.level==='B2'?UNITS_B2:UNITS_B1;
+  const names=UNITS[oneLevel()]||{};
+  $('unitGroup').style.display=oneLevel()?'':'none';
+  $('levelNote').textContent=oneLevel()?'':'Можна поєднати кілька рівнів. Обери один, щоб вибрати юніт.';
   const left=$('units').scrollLeft;
   $('units').innerHTML=chip(opt.unit==='all','all','Усі')+
-    Array.from({length:12},(_,i)=>i+1).map(u=>chip(opt.unit===u,u,`U${u} · ${names[u]}`)).join('');
+    Object.keys(names).map(Number).map(u=>chip(opt.unit===u,u,(u?`U${u} · `:'')+names[u])).join('');
   $('units').scrollLeft=left;
   bind('units',v=>{ opt.unit=v==='all'?v:+v; opt.themes.clear(); });
 
@@ -128,8 +135,9 @@ function draw(){
   if(made&&!busy) $('stale').textContent=made.pick===pickKey()?'':'Ти змінив вибір, а тут ще старий запис. Натисни «Створити», щоб отримати новий.';
 }
 
-const pickKey=()=>JSON.stringify([opt.level,opt.unit,[...opt.themes].sort(),[...opt.kinds].sort(),opt.source,opt.min,style.order,style.think,style.reps]);
-const pickName=()=>[opt.level==='all'?'B1 і B2':opt.level, opt.unit==='all'?'усі юніти':'U'+opt.unit, ...opt.themes].join(' · ');
+const pickKey=()=>JSON.stringify([[...opt.levels].sort(),opt.unit,[...opt.themes].sort(),[...opt.kinds].sort(),opt.source,opt.min,style.order,style.think,style.reps]);
+const levelName=sep=>LEVELS.filter(l=>opt.levels.has(l)).join(sep);
+const pickName=()=>[levelName(', '), opt.unit==='all'?'усі юніти':opt.unit?'U'+opt.unit:'Основи', ...opt.themes].join(' · ');
 const keepStyle=()=>localStorage.setItem(STYLE_KEY, JSON.stringify(style));
 function drawSpeed(){
   const a=$('audio'); a.defaultPlaybackRate=a.playbackRate=style.speed;
@@ -166,7 +174,7 @@ $('make').onclick=async()=>{
     $('audio').src=url; drawSpeed(); $('player').style.display='';
     const d=new Date(), z=n=>String(n).padStart(2,'0');
     $('save').href=url;
-    $('save').download=`francais-${opt.level==='all'?'B1-B2':opt.level}${opt.unit==='all'?'':'-U'+opt.unit}-${z(d.getDate())}.${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}.mp3`;
+    $('save').download=`francais-${levelName('-')}${opt.unit==='all'?'':'-U'+opt.unit}-${z(d.getDate())}.${z(d.getMonth()+1)}-${z(d.getHours())}${z(d.getMinutes())}.mp3`;
     $('status').textContent=`Готово: ${Math.max(1,Math.round(mix.seconds/60))} хв, карток: ${total}.`+(cards.length>p.length?' Карток мало, тому вони повторюються.':'');
     showCue(0);
     $('player').scrollIntoView({behavior:'smooth',block:'nearest'});

@@ -8,5 +8,5 @@ for(const p of pages){
 }
 const links=[...R('shared.js').matchAll(/href:'([^']+)'/g)].map(m=>m[1]); links.forEach(l=>assert(pages.includes(l),l)); /* old addresses only lead to the new pages */
 pages.filter(p=>!/http-equiv="refresh"/.test(R(p))).forEach(p=>assert(links.includes(p),'not in the menu: '+p));
-for(const p of pages){ const m=R(p).match(/url=([^"]+)"/); if(m) assert(links.includes(m[1]),p); }
+for(const p of pages){ const m=R(p).match(/content="0;url=([^"]+)"/); if(m) assert(links.includes(m[1]),p); }
 console.log('ok:',pages.length,'pages');
