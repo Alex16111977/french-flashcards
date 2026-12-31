@@ -11,8 +11,9 @@ const allUnits = [...new Set(EDITO_WORDS.map(w => w.unit))].sort((a, b) => a - b
 function pickRound(){
   const byFr = new Map(pool.map(w => [w.fr, w])), keys = shuffle([...byFr.keys()]);
   const due = new Set([...SRS.dueKeys(DECK, keys), ...(Progress.get(DECK).unknown||[])]), fresh = new Set(SRS.newKeys(DECK, keys));
+  const srs = SRS.load(DECK), left = keys.filter(k => !(srs[k]||{}).out);          // without «Уже знаю»
   const rank = k => due.has(k) ? 0 : fresh.has(k) ? 1 : 2;
-  return keys.sort((a, b) => rank(a) - rank(b)).slice(0, ROUND).map(k => byFr.get(k));
+  return (left.length ? left : keys).sort((a, b) => rank(a) - rank(b)).slice(0, ROUND).map(k => byFr.get(k));
 }
 function startRound(words){
   clearTimeout(timer);
@@ -45,6 +46,25 @@ function setScore(){
   $q('qbar').style.width = (size ? done/size*100 : 0)+'%';
 }
 
+/* wrong answers: the same part of speech from the same theme, then the same unit, then the rest; never a synonym */
+const wordKind = w => /^\d/.test(w.ua) ? 'number' : /^(le |la |l['’]|les |un |une |des |le\/la )/.test(w.fr) ? 'n' : /^(se |s['’])?\S+(er|ir|re|oir)( |$)/.test(w.fr) && /ти(ся)?([ ,;(]|$)/.test(w.ua) ? 'v' : 'o';
+const senses = w => w.ua.toLowerCase().replace(/\([^)]*\)/g, '').split(/[;,\/]/).map(x => x.trim()).filter(Boolean);
+function similarWords(q, words, n = 3){
+  const kind = wordKind(q), used = new Set(senses(q)), out = [];
+  const far = w => (wordKind(w) === kind ? 0 : 3) + (w.unit === q.unit ? w.theme === q.theme ? 0 : 1 : 2);
+  for(const w of shuffle(words).map(w => [far(w), w]).sort((a, b) => a[0] - b[0]).map(x => x[1])){
+    const s = senses(w); if(w.fr === q.fr || s.some(x => used.has(x))) continue;
+    s.forEach(x => used.add(x)); out.push(w); if(out.length === n) break;
+  }
+  return out;
+}
+/* another kind of question must not ask the word whose answer was just on the screen */
+function skipShown(){
+  if(!queue.length) return ask();
+  queue.push({w:q, again}); if(!again) asked--;
+  next();
+}
+
 function ask(){
   const opts = $q('opts'), form = $q('typeForm'), typing = mode === 'type', count = again ? 'ще раз' : asked+' з '+size;
   $q('qplay').style.display = 'none'; $q('qipa').textContent = '';
@@ -55,8 +75,7 @@ function ask(){
     const inp = $q('tinput'); inp.value = ''; inp.className = 'tinput'; inp.focus();
     return;
   }
-  const byUa = new Map(shuffle(EDITO_WORDS.filter(w => w.ua !== q.ua && (pool.length < 4 || pool.includes(w)))).map(w => [w.ua, w]));   // no two equal options
-  const choices = shuffle([q, ...[...byUa.values()].slice(0, 3)]);
+  const choices = shuffle([q, ...similarWords(q, EDITO_WORDS)]);
   if(mode === 'listen'){
     $q('qword').textContent = '🔊'; $q('qplay').style.display = 'grid'; $q('qplay').onclick = () => speakClean(q.fr); speakClean(q.fr);
   } else { $q('qword').textContent = q.fr; $q('qipa').textContent = q.ipa ? '['+q.ipa+']' : ''; }
@@ -105,7 +124,7 @@ function startQuiz(){
     $q('typeFb').innerHTML = ok ? '✓ правильно' : '✗ правильно: <b>'+q.fr+'</b>';
     judge(ok); finish(ok, 700);
   };
-  document.querySelectorAll('#modes .chip').forEach(b => b.onclick = () => { setMode(b.dataset.m); if(!q) startRound(); else if(answered) next(); else ask(); });
+  document.querySelectorAll('#modes .chip').forEach(b => b.onclick = () => { const was = mode; setMode(b.dataset.m); if(!q) startRound(); else if(answered) next(); else if(b.dataset.m !== was) skipShown(); });
   $q('nextQ').onclick = next;
   $q('restart').onclick = () => startRound();
   const back = Place.resume(PAGE);

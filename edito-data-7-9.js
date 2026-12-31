@@ -63,10 +63,10 @@ const EDITO_RAW3 = [
   {"fr":"reprendre des études","ipa":"ʁəpʁɑ̃dʁ dez‿etyd","ua":"відновлювати навчання","en":"to resume studying","de":"das Studium wieder aufnehmen","theme":"Les connaissances"}
  ],
  "expressions":[
-  {"fr":"Je pense faire un séjour linguistique.","ua":"Я думаю поїхати на мовне стажування.","en":"I'm planning a language stay abroad.","de":"Ich denke an einen Sprachaufenthalt."},
-  {"fr":"J'ai l'intention de suivre cette formation.","ua":"Я маю намір проходити це навчання.","en":"I intend to take this course.","de":"Ich habe die Absicht, diese Ausbildung zu absolvieren."},
+  {"fr":"Je pense faire un séjour linguistique.","ua":"Думаю поїхати за кордон учити мову.","en":"I'm planning a language stay abroad.","de":"Ich denke an einen Sprachaufenthalt."},
+  {"fr":"J'ai l'intention de suivre cette formation.","ua":"Я збираюся піти на це навчання.","en":"I intend to take this course.","de":"Ich habe die Absicht, diese Ausbildung zu absolvieren."},
   {"fr":"J'ai (bien) envie d'essayer !","ua":"Мені (дуже) хочеться спробувати!","en":"I really feel like trying!","de":"Ich habe (große) Lust, es zu versuchen!"},
-  {"fr":"Gagner sa vie en faisant rire les autres.","ua":"Заробляти на життя, смішачи інших.","en":"to earn a living by making others laugh","de":"seinen Lebensunterhalt verdienen, indem man andere zum Lachen bringt"},
+  {"fr":"Gagner sa vie en faisant rire les autres.","ua":"Заробляти на життя тим, що смішиш людей.","en":"to earn a living by making others laugh","de":"seinen Lebensunterhalt verdienen, indem man andere zum Lachen bringt"},
  ],
  "grammar":[
   {"fr":"Les pronoms relatifs simples : qui, que, dont, où","ua":"Прості відносні займенники: qui, que, dont, où","note":"qui — підмет; que — прямий додаток; dont — додаток із 'de'; où — місце/час; que → qu' перед голосною."},
@@ -201,7 +201,7 @@ const EDITO_RAW3 = [
   {"fr":"trouver le rythme idéal","ipa":"tʁuve lə ʁitm ideal","ua":"знайти ідеальний ритм","en":"to find the ideal rhythm","de":"den idealen Rhythmus finden","theme":"Prendre soin de soi"}
  ],
  "expressions":[
-  {"fr":"Ça fait un bien fou !","ua":"Це неймовірно приємно!","en":"It feels so good!","de":"Das tut unglaublich gut!"},
+  {"fr":"Ça fait un bien fou !","ua":"Як же після цього добре!","en":"It feels so good!","de":"Das tut unglaublich gut!"},
   {"fr":"prendre quelqu'un à l'essai","ua":"взяти когось на випробувальний термін","en":"to take someone on a trial basis","de":"jemanden zur Probe einstellen"},
   {"fr":"faire bonne impression","ua":"справити гарне враження","en":"to make a good impression","de":"einen guten Eindruck machen"},
   {"fr":"en avoir marre (de)","ua":"бути ситим по горло (чимось)","en":"to be fed up (with)","de":"die Nase voll haben (von)"},

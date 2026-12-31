@@ -81,7 +81,7 @@ function start(){
   chipRow($('modes'), [['v', `Дієслова · ${ITEMS.v.length}`], ['w', `Слова · ${ITEMS.w.length}`]], v => v === mode, v => { mode = v; start(); });
   $('levels').style.display = mode === 'v' ? '' : 'none';
   $('units').style.display = mode === 'v' && ['B1', 'B2'].includes(f.level) ? '' : 'none';
-  round = makeRound(mode === 'v' ? ITEMS.v.filter(g => inFilter(g.card, f)) : ITEMS.w); next(false);
+  round = makeRound(mode === 'v' ? ITEMS.v.filter(g => inFilter(g.card, f)) : ITEMS.w.filter(g => !isOut(g.card))); next(false);
 }
 function next(focus = true){
   item = round.next(); checked = false;
@@ -115,7 +115,7 @@ $('form').onsubmit = e => {
   if(res !== 'accent' && !item.meaning) gradeCard(c, res === 'ok', !!form);
 };
 accentBar($('accents'), $('input'));
-levelBar($('levels'), $('units'), ['all', 'A', 'B1', 'B2'], UNITS, f, start);
+levelBar($('levels'), $('units'), ['all', 'A1', 'A2', 'B1', 'B2'], UNITS, f, start);
 start();
 </script>
 </body>

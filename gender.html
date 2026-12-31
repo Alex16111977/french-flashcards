@@ -95,7 +95,7 @@ function answer(g){
 document.querySelectorAll('#opts .qopt').forEach(b => b.onclick = () => answer(b.dataset.g));
 $('go').onclick = next;
 document.addEventListener('keydown', e => { if(e.key === 'ArrowLeft') answer('m'); else if(e.key === 'ArrowRight') answer('f'); });
-levelBar($('levels'), $('units'), ['all', 'A', 'B1', 'B2'], UNITS, f, start);
+levelBar($('levels'), $('units'), ['all', 'A1', 'A2', 'B1', 'B2'], UNITS, f, start);
 start();
 </script>
 </body>

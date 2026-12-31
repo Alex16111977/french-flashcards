@@ -126,7 +126,7 @@ function keyForms(v){ const c = v.conj; return [v.fr, c.présent[3], c['passé c
 const KEY_VERBS = ['être', 'avoir', 'faire', 'aller', 'dire', 'pouvoir', 'vouloir'];
 
 const VERBS = `
-être|бути|A1|Je suis étudiant à Lyon.|Я студент у Ліоні.|Nous étions fatigués hier.|Учора ми були втомлені.
+être|бути|A1|Je suis étudiant à Lyon.|Я студент, навчаюся в Ліоні.|Nous étions fatigués hier.|Учора ми були втомлені.
 avoir|мати|A1|J'ai deux sœurs.|У мене дві сестри.|Tu auras plus de temps demain.|Завтра в тебе буде більше часу.
 aller|йти, їхати|A1|Je vais à Paris en train.|Я їду до Парижа потягом.|Ils sont allés au marché.|Вони пішли на ринок.
 faire|робити|A1|Je fais du sport le matin.|Уранці я займаюся спортом.|Qu'est-ce que vous faites ce soir ?|Що ви робите сьогодні ввечері?
@@ -142,13 +142,13 @@ prendre|брати|A1|Je prends le bus à huit heures.|Я сідаю в авто
 mettre|класти, ставити, вдягати|A1|Il met son manteau.|Він одягає пальто.|J'ai mis la clé sur la table.|Я поклав ключ на стіл.
 parler|говорити|A1|Je parle français et ukrainien.|Я розмовляю французькою й українською.|Nous parlions de toi.|Ми говорили про тебе.
 aimer|любити|A1|J'aime le café sans sucre.|Я люблю каву без цукру.|Elle aimait beaucoup danser.|Вона дуже любила танцювати.
-habiter|жити, мешкати|A1|J'habite à Lviv depuis dix ans.|Я живу у Львові десять років.|Où habitez-vous ?|Де ви живете?
-travailler|працювати|A1|Je travaille le lundi.|Я працюю в понеділок.|Il a travaillé tout l'été.|Він працював усе літо.
-manger|їсти|A1|Nous mangeons ensemble le dimanche.|У неділю ми їмо разом.|Tu as déjà mangé ?|Ти вже поїв?
+habiter|жити, мешкати|A1|J'habite à Lviv depuis dix ans.|Я живу у Львові вже десять років.|Où habitez-vous ?|Де ви живете?
+travailler|працювати|A1|Je travaille le lundi.|Я працюю щопонеділка.|Il a travaillé tout l'été.|Він працював усе літо.
+manger|їсти|A1|Nous mangeons ensemble le dimanche.|Щонеділі ми їмо разом.|Tu as déjà mangé ?|Ти вже поїв?
 donner|давати|A1|Il donne du pain aux oiseaux.|Він дає хліб птахам.|Donnez-moi votre adresse.|Дайте мені вашу адресу.
-trouver|знаходити; вважати|A1|Je ne trouve pas mes lunettes.|Я не знаходжу окулярів.|Elle a trouvé un studio.|Вона знайшла квартиру-студію.
+trouver|знаходити; вважати|A1|Je ne trouve pas mes lunettes.|Не можу знайти свої окуляри.|Elle a trouvé un studio.|Вона знайшла квартиру-студію.
 penser|думати|A1|Je pense à mes vacances.|Я думаю про відпустку.|Qu'est-ce que tu en penses ?|Що ти про це думаєш?
-demander|просити, питати|A1|Il demande l'heure à un passant.|Він питає час у перехожого.|J'ai demandé de l'aide.|Я попросив допомоги.
+demander|просити, питати|A1|Il demande l'heure à un passant.|Він питає в перехожого, котра година.|J'ai demandé de l'aide.|Я попросив допомоги.
 arriver|прибувати, приходити|A1|Le train arrive à midi.|Потяг прибуває опівдні.|Elles sont arrivées en avance.|Вони прийшли раніше.
 chanter|співати|A1|Elle chante sous la douche.|Вона співає в душі.|Les enfants ont chanté une chanson.|Діти заспівали пісню.
 regarder|дивитися|A1|Nous regardons un match.|Ми дивимося матч.|Regarde ce beau ciel !|Подивись на це гарне небо!
@@ -183,7 +183,7 @@ vendre|продавати|A1|Ils vendent leur voiture.|Вони продають
 rentrer|повертатися додому|A1|Je rentre à six heures.|Я повертаюся додому о шостій.|Elle est rentrée tard.|Вона повернулася пізно.
 partir|їхати, вирушати|A2|Nous partons demain matin.|Ми вирушаємо завтра вранці.|Il est parti sans dire un mot.|Він пішов, не сказавши ні слова.
 rester|залишатися|A2|Je reste à la maison ce soir.|Сьогодні ввечері я залишаюся вдома.|Elle est restée une semaine.|Вона пробула тиждень.
-entrer|входити|A2|On entre par la grande porte.|Заходимо через великі двері.|Il est entré sans frapper.|Він увійшов без стуку.
+entrer|входити|A2|On entre par la grande porte.|Заходимо через головний вхід.|Il est entré sans frapper.|Він увійшов без стуку.
 sortir|виходити|A2|Nous sortons souvent le samedi.|У суботу ми часто кудись ходимо.|Elle est sortie à midi.|Вона вийшла опівдні.
 monter|підніматися|A2|Je monte au troisième étage.|Я піднімаюся на четвертий поверх.|Elle est montée dans sa chambre.|Вона піднялася до своєї кімнати.
 descendre|спускатися, виходити (з транспорту)|A2|Vous descendez à la prochaine ?|Ви виходите на наступній?|Elle est descendue à la cave.|Вона спустилася в підвал.
@@ -218,8 +218,8 @@ mourir|померти|A2|Les plantes meurent sans eau.|Без води росл�
 devenir|ставати|B1|Le ciel devient gris.|Небо стає сірим.|Elle est devenue médecin.|Вона стала лікаркою.
 tenir|тримати|B1|Tiens-moi la porte !|Притримай мені двері!|Il tenait un parapluie.|Він тримав парасольку.
 suivre|йти слідом, стежити|B1|Suivez-moi, s'il vous plaît.|Ідіть за мною, будь ласка.|Je suis un cours en ligne.|Я проходжу онлайн-курс.
-permettre|дозволяти|B1|Ce billet permet d'entrer deux fois.|Цей квиток дає змогу зайти двічі.|Mes parents ne l'ont pas permis.|Батьки цього не дозволили.
-promettre|обіцяти|B1|Je te promets de venir.|Обіцяю тобі прийти.|Il a promis un cadeau à sa fille.|Він пообіцяв доньці подарунок.
+permettre|дозволяти|B1|Ce billet permet d'entrer deux fois.|За цим квитком можна зайти двічі.|Mes parents ne l'ont pas permis.|Батьки цього не дозволили.
+promettre|обіцяти|B1|Je te promets de venir.|Обіцяю, що прийду.|Il a promis un cadeau à sa fille.|Він пообіцяв доньці подарунок.
 recevoir|отримувати, приймати|B1|Je reçois beaucoup de messages.|Я отримую багато повідомлень.|Nous avons reçu des amis.|У нас були в гостях друзі.
 envoyer|надсилати|B1|J'envoie une carte à mamie.|Я надсилаю бабусі листівку.|Tu enverras le dossier demain.|Ти надішлеш документи завтра.
 servir|подавати, служити|B1|On sert le dîner à huit heures.|Вечерю подають о восьмій.|À quoi sert cet outil ?|Для чого цей інструмент?
@@ -228,7 +228,7 @@ dormir|спати|B1|Le chat dort sur le canapé.|Кіт спить на див�
 courir|бігти, бігати|B1|Elle court dix kilomètres.|Вона пробігає десять кілометрів.|Nous avons couru vers le train.|Ми побігли до потяга.
 lire|читати|B1|Je lis avant de dormir.|Я читаю перед сном.|Vous avez lu ce roman ?|Ви читали цей роман?
 écrire|писати|B1|Ils écrivent un article.|Вони пишуть статтю.|Elle m'a écrit une longue lettre.|Вона написала мені довгого листа.
-décrire|описувати|B1|Décrivez votre appartement.|Опишіть вашу квартиру.|Le témoin a décrit la voiture.|Свідок описав машину.
+décrire|описувати|B1|Décrivez votre appartement.|Опишіть свою квартиру.|Le témoin a décrit la voiture.|Свідок описав машину.
 inscrire|записувати (на курс)|B1|J'inscris mon fils au judo.|Я записую сина на дзюдо.|Elle a inscrit son nom sur la liste.|Вона вписала своє ім'я до списку.
 conduire|керувати авто, везти|B1|Il conduit trop vite.|Він їздить надто швидко.|Ma mère nous a conduits à l'école.|Мама відвезла нас до школи.
 construire|будувати|B1|Ils construisent un pont.|Вони будують міст.|On a construit cette église en 1900.|Цю церкву збудували 1900 року.
@@ -260,17 +260,17 @@ développer|розвивати|B2|Elle développe son entreprise.|Вона ро�
 distinguer|розрізняти|B2|Je distingue mal ces deux couleurs.|Я погано розрізняю ці два кольори.|On distinguait une île au loin.|Удалині виднівся острів.
 établir|встановлювати, складати|B2|Nous établissons une liste.|Ми складаємо список.|La police a établi les faits.|Поліція встановила факти.
 éviter|уникати|B2|J'évite les heures de pointe.|Я уникаю годин пік.|Tu as évité la question.|Ти ухилився від запитання.
-expliquer|пояснювати|B2|Le prof explique la leçon.|Викладач пояснює урок.|Expliquez-moi votre idée.|Поясніть мені вашу думку.
+expliquer|пояснювати|B2|Le prof explique la leçon.|Викладач пояснює урок.|Expliquez-moi votre idée.|Поясніть мені свою ідею.
 exprimer|виражати, висловлювати|B2|Il exprime rarement ses émotions.|Він рідко виражає емоції.|Elle a exprimé son accord.|Вона висловила згоду.
 former|навчати; утворювати|B2|Cette école forme des infirmiers.|Ця школа готує медбратів.|Formez un cercle !|Утворіть коло!
 garantir|гарантувати|B2|Je vous garantis un bon prix.|Гарантую вам добру ціну.|La loi garantit ce droit.|Закон гарантує це право.
 imaginer|уявляти|B2|Imaginez une ville sans voitures.|Уявіть місто без машин.|Je n'imaginais pas ça.|Я такого не уявляв.
 inclure|включати|B2|Le prix inclut le petit déjeuner.|Ціна включає сніданок.|Nous avons inclus les taxes.|Ми врахували податки.
-indiquer|вказувати|B2|Le panneau indique la sortie.|Знак вказує на вихід.|Il m'a indiqué le chemin.|Він показав мені дорогу.
+indiquer|вказувати|B2|Le panneau indique la sortie.|Знак показує, де вихід.|Il m'a indiqué le chemin.|Він показав мені дорогу.
 influencer|впливати|B2|La météo influence notre humeur.|Погода впливає на наш настрій.|Ce livre a influencé ma vie.|Ця книга вплинула на моє життя.
 interpréter|тлумачити; виконувати (роль)|B2|Elle interprète le rôle principal.|Вона виконує головну роль.|Il a mal interprété ma phrase.|Він неправильно витлумачив мою фразу.
-intervenir|втручатися, виступати|B2|Le professeur intervient peu.|Викладач мало втручається.|Les pompiers sont intervenus vite.|Пожежники швидко прибули на допомогу.
-maintenir|підтримувати, зберігати|B2|Le sport maintient en forme.|Спорт підтримує у формі.|Il a maintenu sa décision.|Він не змінив свого рішення.
+intervenir|втручатися, виступати|B2|Le professeur intervient peu.|Викладач рідко втручається.|Les pompiers sont intervenus vite.|Пожежники швидко прибули на допомогу.
+maintenir|підтримувати, зберігати|B2|Le sport maintient en forme.|Спорт допомагає тримати форму.|Il a maintenu sa décision.|Він не змінив свого рішення.
 mentionner|згадувати|B2|L'article mentionne votre nom.|У статті згадується ваше ім'я.|Tu n'as pas mentionné le prix.|Ти не згадав про ціну.
 observer|спостерігати|B2|Nous observons les oiseaux.|Ми спостерігаємо за птахами.|Il a observé un changement.|Він помітив зміну.
 participer|брати участь|B2|Je participe à un concours.|Я беру участь у конкурсі.|Ils ont participé au débat.|Вони взяли участь у дебатах.
@@ -289,7 +289,7 @@ résumer|підсумовувати, стисло викладати|B2|Je résu
 examiner|оглядати, вивчати|B2|Le médecin examine le patient.|Лікар оглядає пацієнта.|Nous avons examiné votre dossier.|Ми вивчили вашу справу.
 appliquer|застосовувати, наносити|B2|Appliquez la crème le soir.|Наносьте крем увечері.|On applique la même règle à tous.|До всіх застосовують те саме правило.
 adapter|адаптувати|B2|Il adapte un roman au cinéma.|Він екранізує роман.|Nous avons adapté le programme.|Ми адаптували програму.
-négocier|вести переговори, торгуватися|B2|Ils négocient le prix.|Вони торгуються про ціну.|Elle a négocié son contrat.|Вона домовилася про умови договору.
+négocier|вести переговори, торгуватися|B2|Ils négocient le prix.|Вони домовляються про ціну.|Elle a négocié son contrat.|Вона домовилася про умови договору.
 publier|публікувати|B2|Le journal publie sa lettre.|Газета публікує його листа.|Il a publié deux romans.|Він видав два романи.
 réduire|зменшувати|B2|Réduisez votre vitesse.|Зменште швидкість.|Nous avons réduit nos déchets.|Ми зменшили кількість сміття.
 reconnaître|впізнавати, визнавати|B2|Je reconnais ta voix.|Я впізнаю твій голос.|Il a reconnu son erreur.|Він визнав свою помилку.

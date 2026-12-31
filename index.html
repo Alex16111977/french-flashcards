@@ -27,14 +27,11 @@
     </div>
   </header>
 
+  <section class="panel today" id="today"></section>
+
   <a class="resume" id="resume" hidden><span><small>Продовжити</small><b id="resumeName"></b><em id="resumeText"></em></span><span class="go">→</span></a>
 
-  <div class="row" style="justify-content:space-between;margin-bottom:4px">
-    <span class="eyebrow">Обери модуль</span>
-    <span class="eyebrow" style="color:var(--rule-2)">18 розділів</span>
-  </div>
-
-  <div class="modgrid" id="modules"></div>
+  <div id="modules"></div>
 
   <div class="rule-soft"></div>
 
@@ -74,54 +71,65 @@
 <script>
 renderChrome('index');
 
-const modules = [
-  {href:'edito-a1.html',   num:'A1', title:'Édito A1',   tint:'blush',
-    desc:'Початок: слова, вирази, граматика й дієслова — UA · EN · DE.', cnt:()=>deckWords('A1').length+' слів'},
-  {href:'edito-a2.html',   num:'A2', title:'Édito A2',   tint:'mint',
-    desc:'Наступний крок: слова, вирази, граматика й дієслова — UA · EN · DE.', cnt:()=>deckWords('A2').length+' слів'},
-  {href:'phrases.html',    num:'03', title:'Фрази',      tint:'peach',
-    desc:'Готові фрази для кафе, готелю, магазину, знайомства, SOS.', cnt:()=>Object.keys(PHRASES).length+' ситуацій'},
-  {href:'dialogues.html',  num:'04', title:'Діалоги',    tint:'sky',
-    desc:'Живі сцени — кав\'ярня, готель, лікар, співбесіда.',      cnt:()=>DIALOGUES.length+' сцен'},
-  {href:'verbs.html',      num:'05', title:'Дієслова',   tint:'butter',
-    desc:'Кожне дієслово в 10 часах, із прикладами та «родинами».',  cnt:()=>VERBS.length+' дієслів'},
-  {href:'grammar.html',    num:'06', title:'Граматика',  tint:'lilac',
-    desc:'Артиклі, часи, заперечення, conditionnel, subjonctif.',    cnt:()=>GRAMMAR.length+' тем'},
-  {href:'datetime.html',   num:'07', title:'Час і дата', tint:'mint',
-    desc:'Дні, місяці, пори року, годинник — як сказати правильно.', cnt:()=>'дні · місяці · години'},
-  {href:'edito.html',      num:'É',  title:'Édito B1',   tint:'peach',
-    desc:'Слова, вирази, граматика й дієслова з підручника Édito B1 — UA · EN · DE.', cnt:()=>(typeof EDITO_WORDS!=='undefined'?EDITO_WORDS.length+' слів':'B1')},
-  {href:'edito-b2.html',   num:'É',  title:'Édito B2',   tint:'sky',
-    desc:'Наступний рівень: лексика, арго, готові формули, граматика й нові часи, зокрема passé simple.', cnt:()=>'12 юнітів'},
-  {href:'edito-listen.html', num:'♪', title:'Слухати', tint:'mint',
-    desc:'Запис для дороги зі слів, виразів і дієслів A1–B2. Щоразу новий порядок.', cnt:()=>'5–60 хв'},
-  {href:'mistakes.html', num:'!', title:'Мої помилки', tint:'blush',
-    desc:'Усе, що ти плутаєш: слова, форми, le/la, акценти. І тренування лише з цього.', cnt:()=>Object.keys(Mistakes.load()).length+' у списку'},
-  {href:'conj.html', num:'⏱', title:'Дієвідміна на час', tint:'mint',
-    desc:'nous + finir + imparfait за 10 секунд. Часи обираєш сам.', cnt:()=>'13 часів'},
-  {href:'pairs.html', num:'≈', title:'Схожі слова', tint:'lilac',
-    desc:'dessus чи dessous? Коротке пояснення та мінітест.', cnt:()=>CONFUSABLES.length+' пар'},
-  {href:'reading.html', num:'¶', title:'Читання', tint:'peach',
-    desc:'Короткі історії зі словами юнітів. Натисни на слово, щоб побачити переклад.', cnt:()=>READINGS.length+' історій'},
-  {href:'dictation.html', num:'✎', title:'Диктант', tint:'sky',
-    desc:'Слухаєш, пишеш французькою і бачиш помилки в літерах та акцентах.', cnt:()=>'на слух'},
-  {href:'gaps.html', num:'…', title:'Пропуски', tint:'butter',
-    desc:'Встав потрібну форму дієслова або слово в речення.', cnt:()=>'речення'},
-  {href:'exercises.html', num:'✓', title:'Вправи', tint:'mint',
-    desc:'Завдання за темами Édito: пропуски, загадки, зайве слово, пари.', cnt:()=>'A1 · A2 · B1'},
-  {href:'method.html', num:'M', title:'Методичка', tint:'peach',
-    desc:'Як вивчити дієслово в усіх часах: ключові форми, порядок, план.', cnt:()=>'план на 6 місяців'},
-  {href:'gender.html', num:'L', title:'Le чи la', tint:'blush',
-    desc:'Швидка гра на рід іменників із твоїх карток.', cnt:()=>'le · la'},
-  {href:'search.html', num:'⌕', title:'Пошук', tint:'lilac',
-    desc:'Одне поле для всіх слів, фраз і дієслів A1–B2.', cnt:()=>'FR · UA · EN · DE'},
-];
+const modules = {
+  'Рівні': [
+    {href:'edito-a1.html',   num:'A1', title:'Édito A1',   tint:'blush',
+      desc:'Початок: слова, вирази, граматика й дієслова — UA · EN · DE.', cnt:()=>deckWords('A1').length+' слів'},
+    {href:'edito-a2.html',   num:'A2', title:'Édito A2',   tint:'mint',
+      desc:'Наступний крок: слова, вирази, граматика й дієслова — UA · EN · DE.', cnt:()=>deckWords('A2').length+' слів'},
+    {href:'edito.html',      num:'B1', title:'Édito B1',   tint:'peach',
+      desc:'Слова, вирази, граматика й дієслова з підручника Édito B1 — UA · EN · DE.', cnt:()=>(typeof EDITO_WORDS!=='undefined'?EDITO_WORDS.length+' слів':'B1')},
+    {href:'edito-b2.html',   num:'B2', title:'Édito B2',   tint:'sky',
+      desc:'Наступний рівень: лексика, арго, готові формули, граматика й нові часи, зокрема passé simple.', cnt:()=>'12 юнітів'},
+  ],
+  'Під рукою': [
+    {href:'mistakes.html', num:'!', title:'Мої помилки', tint:'blush',
+      desc:'Усе, що ти плутаєш: слова, форми, le/la, акценти. І тренування лише з цього.', cnt:()=>Object.keys(Mistakes.load()).length+' у списку'},
+    {href:'edito-listen.html', num:'♪', title:'Слухати', tint:'mint',
+      desc:'Запис для дороги зі слів, виразів і дієслів A1–B2. Щоразу новий порядок.', cnt:()=>'5–60 хв'},
+    {href:'sync.html', num:'⇄', title:'Мої пристрої', tint:'butter',
+      desc:'Перенеси свій прогрес на телефон або комп\'ютер.', cnt:()=>'файл або код'},
+    {href:'search.html', num:'⌕', title:'Пошук', tint:'lilac',
+      desc:'Одне поле для всіх слів, фраз і дієслів A1–B2.', cnt:()=>'FR · UA · EN · DE'},
+  ],
+  'Тренування': [
+    {href:'gaps.html', num:'…', title:'Пропуски', tint:'butter',
+      desc:'Встав потрібну форму дієслова або слово в речення.', cnt:()=>'речення'},
+    {href:'dictation.html', num:'✎', title:'Диктант', tint:'sky',
+      desc:'Слухаєш, пишеш французькою і бачиш помилки в літерах та акцентах.', cnt:()=>'на слух'},
+    {href:'gender.html', num:'L', title:'Le чи la', tint:'blush',
+      desc:'Швидка гра на рід іменників із твоїх карток.', cnt:()=>'le · la'},
+    {href:'conj.html', num:'⏱', title:'Дієвідміна на час', tint:'mint',
+      desc:'nous + finir + imparfait за 10 секунд. Часи обираєш сам.', cnt:()=>'13 часів'},
+    {href:'exercises.html', num:'✓', title:'Вправи', tint:'mint',
+      desc:'Завдання за темами Édito: пропуски, загадки, зайве слово, пари.', cnt:()=>'A1 · A2 · B1 · B2'},
+    {href:'pairs.html', num:'≈', title:'Схожі слова', tint:'lilac',
+      desc:'dessus чи dessous? Коротке пояснення та мінітест.', cnt:()=>CONFUSABLES.length+' пар'},
+    {href:'reading.html', num:'¶', title:'Читання', tint:'peach',
+      desc:'Короткі історії зі словами юнітів. Натисни на слово, щоб побачити переклад.', cnt:()=>READINGS.length+' історій'},
+  ],
+  'Словник': [
+    {href:'phrases.html',    num:'☺', title:'Фрази',      tint:'peach',
+      desc:'Готові фрази для кафе, готелю, магазину, знайомства, SOS.', cnt:()=>Object.keys(PHRASES).length+' ситуацій'},
+    {href:'dialogues.html',  num:'❝', title:'Діалоги',    tint:'sky',
+      desc:'Живі сцени — кав\'ярня, готель, лікар, співбесіда.',      cnt:()=>DIALOGUES.length+' сцен'},
+  ],
+  'Довідник': [
+    {href:'grammar.html',    num:'G', title:'Граматика',  tint:'lilac',
+      desc:'Артиклі, часи, заперечення, conditionnel, subjonctif.',    cnt:()=>GRAMMAR.length+' тем'},
+    {href:'verbs.html',      num:'V', title:'Дієслова',   tint:'butter',
+      desc:'Кожне дієслово в 10 часах, із прикладами та «родинами».',  cnt:()=>VERBS.length+' дієслів'},
+    {href:'datetime.html',   num:'◷', title:'Час і дата', tint:'mint',
+      desc:'Дні, місяці, пори року, годинник — як сказати правильно.', cnt:()=>'дні · місяці · години'},
+    {href:'method.html', num:'M', title:'Методичка', tint:'peach',
+      desc:'Як вивчити дієслово в усіх часах: ключові форми, порядок, план.', cnt:()=>'план на 6 місяців'},
+  ],
+};
 
-document.getElementById('modules').innerHTML = modules.map(m=>`
+document.getElementById('modules').innerHTML = Object.entries(modules).map(([name, list]) => `<h2 class="modhead">${name}</h2><div class="modgrid">` + list.map(m=>`
   <a class="modtile tint-${m.tint}" href="${m.href}">
     <div class="top">
       <div class="ico">${m.num}</div>
-      <span class="eyebrow">модуль</span>
     </div>
     <div>
       <h3>${m.title}</h3>
@@ -132,7 +140,19 @@ document.getElementById('modules').innerHTML = modules.map(m=>`
       <span class="arrow">→</span>
     </div>
   </a>
-`).join('');
+`).join('') + '</div>').join('');
+
+/* one button for today: the next step that is not done */
+function drawToday(){
+  const plan = Today.plan(), next = plan.find(s => !s.done), level = Today.level(), begun = plan.some(s => s.done);
+  document.getElementById('today').innerHTML = `<div class="row" style="justify-content:space-between;gap:10px"><h2>Сьогодні</h2><div class="segbar" id="level" role="group" aria-label="Мій рівень">${Today.LEVELS.map(l => `<button class="chip ${l === level ? 'active' : ''}" aria-pressed="${l === level}" data-l="${l}">${l}</button>`).join('')}</div></div>
+    <ol class="steps">${plan.map(s => `<li class="${s.done ? 'done' : s === next ? 'now' : ''}"><b>${s.title}</b><span>${s.text}</span></li>`).join('')}</ol>
+    ${next ? `<a class="btn" id="todayGo" href="${next.href}">${begun ? 'Продовжити' : 'Почати'} · ${begun ? next.title.toLowerCase() : '10 хвилин'}</a>` : '<p><b>На сьогодні готово ✓</b> Завтра буде нове.</p><button class="btn ghost" id="todayMore">Ще раз</button>'}`;
+  document.querySelectorAll('#level .chip').forEach(b => b.onclick = () => { localStorage.setItem('fr.level', b.dataset.l); drawToday(); });
+  if(!next) document.getElementById('todayMore').onclick = () => { localStorage.removeItem(Today.KEY); drawToday(); };
+}
+drawToday();
+addEventListener('pageshow', e => { if(e.persisted) location.reload(); });   // «back» shows fresh numbers
 
 const place = Place.load().last, placePage = place && pageOf(place.id);
 if(placePage){

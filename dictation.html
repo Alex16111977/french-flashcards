@@ -104,7 +104,7 @@ $('form').onsubmit = e => {
   if(res !== 'accent' && !(res === 'ok' && hinted)) gradeCard(card, res === 'ok');   // accents or a hint: neither known nor forgotten
 };
 accentBar($('accents'), $('input'));
-levelBar($('levels'), $('units'), ['all', 'A', 'B1', 'B2'], UNITS, f, start);
+levelBar($('levels'), $('units'), ['all', 'A1', 'A2', 'B1', 'B2'], UNITS, f, start);
 start();
 </script>
 </body>

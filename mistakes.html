@@ -71,14 +71,6 @@ CARDS.forEach(c => { if(c.kind === 'w'){ const n = nounCard(c.fr, c.g); if(n && 
 const TYPES = [['all', 'Усе'], ['word', 'Слова й вирази'], ['form', 'Форми дієслів'], ['gender', 'Le / la'], ['accent', 'Акценти'], ['pair', 'Схожі слова']];
 let type = 'all', round = null, q = null, done = false, right = 0, total = 0;
 
-/* cards marked as hard before this page existed */
-if(!localStorage.getItem('fr.mistakes.seeded')){
-  const d = Mistakes.load();
-  for(const [page, p] of Object.entries(Mistakes.PAGES)){ const [level, kind] = p.split(' ');
-    (Progress.get(page).unknown || []).forEach(fr => { const x = {t: 'word', level, kind, fr}, k = Mistakes.id(x); if(!d[k]) d[k] = {...x, n: 1, ok: 0, last: 0}; }); }
-  Mistakes.save(d); localStorage.setItem('fr.mistakes.seeded', '1');
-}
-
 /* a stored entry → what to show and how to ask; null if the card no longer exists */
 function resolve(k, x){
   const card = CARDS.get(x.level + (x.t === 'form' ? 'v' : x.kind) + x.fr), base = {k, x, card};
@@ -97,6 +89,8 @@ function resolve(k, x){
   }
   return {...base, title: card.fr, sub: card.ua, ask: 'напиши французькою', main: card.ua, hint: '', variants: null, answer: card.fr, say};
 }
+/* cards that no longer exist: the number on the home page must be the same as here */
+Object.entries(Mistakes.load()).forEach(([k, x]) => { if(!resolve(k, x)) Mistakes.remove(k); });
 const entries = () => Object.entries(Mistakes.load()).map(([k, x]) => resolve(k, x)).filter(Boolean).sort((a, b) => b.x.n - a.x.n || b.x.last - a.x.last);
 const chosen = list => list.filter(e => type === 'all' || e.x.t === type);
 
@@ -111,7 +105,7 @@ function draw(){
   $('list').querySelectorAll('[data-i]').forEach(b => b.onclick = () => { Mistakes.remove(list[b.dataset.i].k); draw(); });
 }
 function show(training){ $('train').style.display = training ? '' : 'none'; $('overview').style.display = training ? 'none' : ''; $('types').style.display = training ? 'none' : ''; }
-$('start').onclick = () => { right = total = 0; round = makeRound(chosen(entries()).slice(0, 20)); show(true); next(); };
+$('start').onclick = () => { right = total = 0; round = makeRound(chosen(entries()).slice(0, Today.step ? 10 : 20)); show(true); next(); };
 $('stop').onclick = finish;
 function finish(){ stopVoice(); show(false); draw(); if(total) toast(`Правильно: ${right} із ${total}`); }
 function next(){
@@ -149,6 +143,7 @@ $('play').onclick = () => speakFR(q.say);
 $('next').onclick = next;
 accentBar($('accents'), $('input'));
 draw();
+if(Today.step && entries().length) $('start').click();
 </script>
 </body>
 </html>

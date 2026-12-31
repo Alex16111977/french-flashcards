@@ -2,17 +2,20 @@
 const fs=require('fs'), path=require('path'), assert=require('assert');
 const R=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');
 const src=[...R('reading.html').matchAll(/<script(?: src="([^"]+)")?>([^]*?)<\/script>/g)].slice(0,-1)
-  .filter(m=>!['shared.js','theme.js'].includes(m[1])).map(m=>m[1]?R(m[1]):m[2]).join('\n');
+  .filter(m=>!['shared.js','theme.js'].includes(m[1])).map(m=>m[1]?R(m[1]):m[2]).join('\n')+R('basic-grammar.js');
 const shared=R('shared.js'), mistakes=shared.match(/const Mistakes = \{[^]*?\n\};/)[0];
 const store={}, localStorage={getItem:k=>k in store?store[k]:null,setItem:(k,v)=>store[k]=String(v)};
-const P=new Function('localStorage','const shuffle=a=>[...a];'+mistakes+src+R('confusables.js')+'\nreturn {B1,B2,base:baseCards(),READINGS,storyParts,partsText,makeGlosser,CONFUSABLES,pairItems,formVariants,bestCheck,formPerson,isForm,findForm,verbGap,Mistakes};')(localStorage);
+const P=new Function('localStorage','const shuffle=a=>[...a];'+mistakes+src+R('confusables.js')+'\nconst base=baseCards(), A1=(fillBasic("A1"),takeDeck("A1")), A2=(fillBasic("A2"),takeDeck("A2"));\nreturn {A1,A2,B1,B2,UNITS:{...BASIC_UNITS,B1:B1.units,B2:B2.units},base,READINGS,storyParts,partsText,makeGlosser,CONFUSABLES,pairItems,formVariants,bestCheck,formPerson,isForm,findForm,verbGap,Mistakes};')(localStorage);
 
 const G=P.makeGlosser([...P.B1.cards,...P.B2.cards,...P.base]); let words=0;
-assert.equal(new Set(P.READINGS.map(r=>r.level+r.unit)).size,24);
+assert.equal(new Set(P.READINGS.map(r=>r.level+r.unit)).size,45); assert.equal(P.READINGS.length,45);
+assert.deepStrictEqual([...new Set(P.READINGS.map(r=>r.level))],['A1','A2','B1','B2']);
+for(const l of ['A1','A2','B1','B2']) assert.deepStrictEqual(P.READINGS.filter(r=>r.level===l).map(r=>r.unit), Object.keys(P.UNITS[l]).map(Number).filter(Boolean), l);
+for(const r of P.READINGS) assert(new Set(r.text.match(/\{[^}]+\}/g)).size>=(r.level[0]==='A'?6:1), r.title);
 for(const r of P.READINGS) for(const p of P.storyParts(r.text)) for(const s of p){
   assert(P.partsText(s).length<=200, 'too long for the voice: '+P.partsText(s));
   for(const x of s){
-    if(x.card){ const c=G.card(r.level,x.card); assert(c&&c.unit===r.unit, r.title+': '+x.card); words++; }
+    if(x.card){ const c=G.card(r.level,x.card); assert(c&&P[r.level].cards.some(y=>y.fr===x.card&&y.unit===r.unit), r.title+': '+x.card); words++; }
     else if(x.word){ const g=G.word(x.t); assert(g&&g.ua&&g.base, r.title+': '+x.t); words++; }
     else assert(!/\p{L}/u.test(x.t.replace(/^-t-$/,'')), 'not clickable: '+x.t);
   }

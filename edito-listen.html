@@ -83,7 +83,8 @@ let made=null;   // the style of the recording that is loaded
 let cues=[], cur='', url=null, busy=false;
 
 const weak=()=>weakTest(d=>SRS.load(d), d=>Progress.get(d), Date.now());
-const pool=o=>{ const s={...opt,...o}; return listenPool(AUDIO,{...s, weak:s.source==='weak'?weak():null}); };
+const outs={}, learning=AUDIO.filter(r=>{ const d=deckName(r[0],r[1]); return !((outs[d]||=SRS.load(d))[r[3]]||{}).out; });   // without «Уже знаю»
+const pool=o=>{ const s={...opt,...o}; return listenPool(learning,{...s, weak:s.source==='weak'?weak():null}); };
 const chip=chipHtml;
 function bind(id,fn){ $(id).querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ if(!busy){ fn(b.dataset.v); draw(); } }); }
 

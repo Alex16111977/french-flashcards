@@ -43,7 +43,7 @@ function makeGlosser(cards){
     }
   });
   return {
-    card: (level, fr) => exact.get(level + fr) || null,
+    card: (level, fr) => exact.get((level[0] === 'A' ? 'A' : level) + fr) || null,   // A1 and A2 cards share the level 'A'
     /* {base, ua, note} or null */
     word(w){
       const k = w.toLowerCase(), d = READ_DICT[k];

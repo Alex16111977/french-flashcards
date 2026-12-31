@@ -575,6 +575,35 @@ button{font:inherit;color:inherit}
 .nextq .btn{margin-top:12px;min-height:44px;min-width:160px;justify-content:center;scroll-margin-bottom:90px}
 .nextq .btn[hidden]{display:none}
 
+/* filters folded into one line; «Уже знаю»; nothing left for today */
+.filters{margin:0 0 10px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);padding:0 14px}
+.filters>summary{cursor:pointer;padding:10px 0;font:600 14px 'Manrope';color:var(--ink);list-style:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.filters>summary::-webkit-details-marker{display:none}
+.filters>summary::after{content:" ▾";color:var(--mute)}
+.filters[open]>summary::after{content:" ▴"}
+.filters>.themes{flex-wrap:wrap;max-height:240px;overflow-y:auto}
+.outbtn{display:block;margin:10px auto 0;padding:9px 16px;border:0;background:none;color:var(--ink-2);font:600 13.5px 'Manrope';text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.outbtn:hover{color:var(--ink)}
+.donebox{display:none;text-align:center;padding:36px 20px}
+.nocards .donebox{display:block}
+.nocards :is(.bc-wrap,.prog,.fc-controls,.outbtn){display:none!important}
+@media(min-width:861px){[data-page=cards] .bc-inner{min-height:clamp(250px,calc(100vh - 560px),360px)}[data-page=cards] .pagehead{margin-bottom:16px;padding-bottom:14px}}
+
+/* home: «Сьогодні» and the groups of sections */
+.today{margin-bottom:22px}
+.today .segbar .chip{padding:7px 11px}
+.steps{list-style:none;margin:14px 0 16px;padding:0;display:grid;gap:8px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:28px 1fr;column-gap:10px;align-items:center;counter-increment:s;color:var(--ink-2)}
+.steps li::before{content:counter(s);grid-row:span 2;width:28px;height:28px;border-radius:50%;border:1px solid var(--rule);display:grid;place-items:center;font:600 13px 'Manrope'}
+.steps li.now{color:var(--ink)}
+.steps li.now::before{background:var(--ink);color:var(--on-ink);border-color:var(--ink)}
+.steps li.done::before{content:"✓";background:var(--pastel-mint);color:var(--t-green);border-color:var(--b-mint)}
+.steps li span{font-size:13.5px;color:var(--ink-2)}
+#todayGo{min-height:48px;padding:0 24px;font-size:16px;justify-content:center}
+.modhead{font-size:18px;margin:24px 0 10px}
+@media(min-width:1100px){.modhead:first-child+.modgrid{grid-template-columns:repeat(4,1fr)}}
+.todaybar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;padding:6px 6px 6px 14px;border-radius:var(--radius);background:var(--pastel-butter);color:var(--ink);font:600 14px 'Manrope'}
+
 /* ============================================================
    Phone: bottom bar, one-screen cards, short quiz and listening
 ============================================================ */
@@ -630,7 +659,7 @@ button{font:inherit;color:inherit}
   [data-page=cards] .vb-grid .ln{padding:3px 0;font-size:16px}
   [data-page=cards] .bc-wrap{flex:1 1 0;display:flex;min-height:230px;margin:0;width:100%;touch-action:pan-y;user-select:none;-webkit-user-select:none}
   [data-page=cards] .bc-inner{flex:1;min-height:0!important}
-  [data-page=cards] .bc-face{padding:16px 14px;overflow-y:auto;justify-content:safe center}
+  [data-page=cards] .bc-face{padding:16px 14px;overflow-y:auto;touch-action:pan-y;/* a scrolling box ignores its parent's touch-action, and swipes were lost */justify-content:safe center}
   [data-page=cards] .bc-face>*{flex:none}
   [data-page=cards] .bc-face .lbl{margin-bottom:10px}
   [data-page=cards] .bc-face .hint{position:static;margin-top:14px;text-align:center;font-size:11px}
@@ -682,3 +711,20 @@ button{font:inherit;color:inherit}
   [data-page=cards] .statstrip>span:has(#streak),[data-page=cards] .statstrip .dot{display:none}
   [data-page=cards] .statstrip{column-gap:4px}
 }
+@media(max-width:860px){
+  #todayGo{width:100%}
+  [data-page=cards] .filters{margin-bottom:6px;padding:0 12px}
+  [data-page=cards] .filters>summary{padding:9px 0;font-size:13.5px}
+  [data-page=cards] .filters[open]{padding-bottom:4px}
+  [data-page=cards] .outbtn{margin-top:4px;padding:8px 12px;min-height:36px;font-size:13px}
+  [data-page=cards] .todaybar{margin-bottom:8px}
+  [data-page=cards]:has(.todaybar) .filters{display:none}
+}
+
+/* «Мої пристрої» */
+.syncbox{margin-bottom:16px}
+.syncbox .row{flex-wrap:wrap;gap:10px;margin:14px 0 10px}
+.syncbox .btn{min-height:44px}
+.syncbox textarea{display:block;width:100%;max-width:100%;font:500 13px/1.5 'JetBrains Mono';text-align:left;resize:vertical;word-break:break-all}
+#found:not(:empty){margin-top:14px}
+#found .btn{margin-top:10px}

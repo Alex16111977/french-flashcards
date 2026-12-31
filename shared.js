@@ -6,6 +6,7 @@ const PAGES = [
   {id:'index',     href:'index.html',     label:'Дім',         ic:'H', tint:'sand',   sec:'Огляд'},
   {id:'search',    href:'search.html',    label:'Пошук',       ic:'⌕', tint:'sky',    sec:'Огляд'},
   {id:'mistakes',  href:'mistakes.html',  label:'Мої помилки', ic:'!', tint:'blush',  sec:'Огляд'},
+  {id:'sync',      href:'sync.html',      label:'Мої пристрої', ic:'⇄', tint:'mint',  sec:'Огляд'},
   {id:'edito-listen', href:'edito-listen.html', label:'Слухати', ic:'♪', tint:'mint', sec:'У дорозі'},
   {id:'dictation', href:'dictation.html', label:'Диктант',     ic:'✎', tint:'sky',    sec:'Тренування'},
   {id:'gaps',      href:'gaps.html',      label:'Пропуски',    ic:'…', tint:'butter', sec:'Тренування'},
@@ -16,10 +17,10 @@ const PAGES = [
   {id:'reading',   href:'reading.html',   label:'Читання',     ic:'¶', tint:'peach',  sec:'Тренування'},
   {id:'phrases',   href:'phrases.html',   label:'Фрази',       ic:'03', tint:'peach',  sec:'Словник'},
   {id:'dialogues', href:'dialogues.html', label:'Діалоги',     ic:'04', tint:'sky',    sec:'Словник'},
-  {id:'verbs',     href:'verbs.html',     label:'Дієслова',    ic:'05', tint:'butter', sec:'Теорія'},
-  {id:'method',    href:'method.html',    label:'Методичка',   ic:'M', tint:'peach',  sec:'Теорія'},
-  {id:'grammar',   href:'grammar.html',   label:'Граматика',   ic:'06', tint:'lilac',  sec:'Теорія'},
-  {id:'datetime',  href:'datetime.html',  label:'Час і дата',  ic:'07', tint:'mint',   sec:'Теорія'},
+  {id:'verbs',     href:'verbs.html',     label:'Дієслова',    ic:'05', tint:'butter', sec:'Довідник'},
+  {id:'method',    href:'method.html',    label:'Методичка',   ic:'M', tint:'peach',  sec:'Довідник'},
+  {id:'grammar',   href:'grammar.html',   label:'Граматика',   ic:'06', tint:'lilac',  sec:'Довідник'},
+  {id:'datetime',  href:'datetime.html',  label:'Час і дата',  ic:'07', tint:'mint',   sec:'Довідник'},
   {id:'edito-a1', href:'edito-a1.html', label:'Огляд', ic:'É', tint:'peach', sec:'Édito A1'},
   {id:'edito-a1-words', href:'edito-a1-words.html', label:'Слова', ic:'W', tint:'blush', sec:'Édito A1'},
   {id:'edito-a1-quiz', href:'edito-a1-quiz.html', label:'Квіз', ic:'Q', tint:'sky', sec:'Édito A1'},
@@ -114,6 +115,7 @@ function renderChrome(activeId){
   renderTabs(activeId);
   Place.watch(activeId);
   if(document.getElementById('okBtn')) swipeCards();
+  Today.bar();
 }
 
 /* the phone layout: the same width as in styles.css */
@@ -139,7 +141,7 @@ const pageOf = id => PAGES.find(p => p.id === id);
 /* Where the learner stopped: the last page they used, the last cards and the last quiz.
    A page with cards sets Place.detail (what to keep) and reads it back with Place.resume, only when opened with #go. */
 const Place = {
-  KEY:'fr.place', SKIP:['index','search','edito-a1','edito-a2','edito','edito-b2'], detail:null,
+  KEY:'fr.place', SKIP:['index','search','sync','edito-a1','edito-a2','edito','edito-b2'], detail:null,
   load(){ try{ return JSON.parse(localStorage.getItem(this.KEY)||'{}') || {}; }catch(e){ return {}; } },
   levelOf(id){ return (id.match(/^edito(-(?:a1|a2|b2))/)||[])[1] || ''; },
   save(id){
@@ -197,28 +199,27 @@ function swipeCards(){
 }
 
 /* TTS via Google Translate speak endpoint (works in Chrome when served) */
-/* Google answers 404 when the request names the site it came from, and the browser's robot voice took over */
+/* Google answers 404 when the request names the site it came from */
 document.head.insertAdjacentHTML('beforeend','<meta name="referrer" content="no-referrer">');
 let voiceNow = 0, voiceEl = null;
-function stopVoice(){ voiceNow++; if(voiceEl) voiceEl.pause(); if(window.speechSynthesis) speechSynthesis.cancel(); }
-/* a new text stops the previous one; onEnd runs when the text was said to the end */
+function stopVoice(){ voiceNow++; if(voiceEl) voiceEl.pause(); }
+/* a new text stops the previous one; onEnd runs when the text was said to the end.
+   No sound: one more try, then a note. Never the browser's own voice: it sounds like a robot */
 function speakFR(text, rate, onEnd){
   if(!text) return;
   stopVoice();
   const id = voiceNow, end = () => { if(id === voiceNow){ voiceNow++; if(onEnd) onEnd(); } };
-  const silent = () => { toast('Звук недоступний'); setTimeout(end, 1500); };
   const url = 'https://translate.google.com/translate_tts?ie=UTF-8&tl=fr&client=tw-ob&q='+encodeURIComponent(text);
-  const a = voiceEl = new Audio(url); if(rate) a.playbackRate = rate;
-  a.onended = end;
-  a.play().catch(()=>{
-    if(id !== voiceNow) return;
-    try{
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang='fr-FR'; if(rate) u.rate = rate;
-      u.onend = end; u.onerror = () => { if(id === voiceNow) silent(); };
-      speechSynthesis.speak(u);
-    }catch(e){ silent(); }
-  });
+  const say = again => {
+    const a = voiceEl = new Audio(url); if(rate) a.playbackRate = rate;
+    a.onended = end;
+    a.play().catch(() => {
+      if(id !== voiceNow) return;
+      if(again) setTimeout(() => { if(id === voiceNow) say(false); }, 400);
+      else { toast('Звук недоступний. Перевір інтернет'); setTimeout(end, 1500); }
+    });
+  };
+  say(true);
 }
 
 /* card text → what to read aloud: "l'œuf (m.)" → l'œuf, "le client / la cliente" → le client, la cliente */
@@ -236,7 +237,7 @@ function toast(msg){
 /* What was answered wrong, for «Мої помилки». An entry leaves the list after two right answers in a row.
    item.t: word · accent (level, kind, fr), form (level, fr, tense, i), gender (noun), pair (id) */
 const Mistakes = {
-  KEY:'fr.mistakes',
+  KEY:'fr.mistakes', GONE:'fr.mistakes.gone',
   PAGES:{'edito-a1-words':'A w', 'edito-a1-expr':'A x', 'edito-a1-verbs':'A v', 'edito-a2-words':'A w', 'edito-a2-expr':'A x', 'edito-a2-verbs':'A v',
     'edito-words':'B1 w', 'edito-expr':'B1 x', 'edito-verbs':'B1 v', 'edito-b2-words':'B2 w', 'edito-b2-expr':'B2 x', 'edito-b2-verbs':'B2 v'},
   load(){ try{ return JSON.parse(localStorage.getItem(this.KEY)||'{}'); }catch(e){ return {}; } },
@@ -244,11 +245,24 @@ const Mistakes = {
   id(x){ return [x.t, x.level, x.kind, x.fr, x.tense, x.i, x.noun, x.id].filter(v=>v!==undefined).join('|'); },
   mark(x, ok){
     const d=this.load(), k=this.id(x), e=d[k];
-    if(ok){ if(!e) return; e.ok=(e.ok||0)+1; if(e.ok>=2) delete d[k]; }
+    if(ok){ if(!e) return; e.ok=(e.ok||0)+1; if(e.ok>=2){ delete d[k]; this.gone(k); } }
     else d[k]={...x, n:(e?e.n:0)+1, ok:0, last:Date.now()};
     this.save(d);
   },
-  remove(k){ const d=this.load(); delete d[k]; this.save(d); },
+  remove(k){ const d=this.load(); if(!d[k]) return; delete d[k]; this.save(d); this.gone(k); },
+  /* when an entry left the list: another device must not bring it back (kept for 90 days) */
+  loadGone(){ try{ return JSON.parse(localStorage.getItem(this.GONE)||'{}'); }catch(e){ return {}; } },
+  gone(k){ const now = Date.now(), g = this.loadGone(); g[k] = now; localStorage.setItem(this.GONE, JSON.stringify(Object.fromEntries(Object.entries(g).filter(x => now-x[1] < 90*86400000)))); },
+  /* «Уже знаю» on a card: its word leaves the list, verb forms stay */
+  drop(page, fr){ const [level, kind] = this.PAGES[page].split(' ');  this.remove(this.id({t:'word', level, kind, fr})); this.remove(this.id({t:'accent', level, kind, fr})); },
+  /* cards marked as hard before this list existed */
+  seed(){
+    if(localStorage.getItem('fr.mistakes.seeded')) return;
+    const d = this.load();
+    for(const [page, p] of Object.entries(this.PAGES)){ const [level, kind] = p.split(' ');
+      (Progress.get(page).unknown || []).forEach(fr => { const x = {t:'word', level, kind, fr}, k = this.id(x); if(!d[k]) d[k] = {...x, n:1, ok:0, last:0}; }); }
+    this.save(d); localStorage.setItem('fr.mistakes.seeded', '1');
+  },
   fromPage(page, fr, ok){ const p=this.PAGES[page]; if(p){ const [level,kind]=p.split(' '); this.mark({t:'word',level,kind,fr}, ok); } },
 };
 
@@ -275,6 +289,47 @@ function moveOldProgress(){
   old.forEach(p => localStorage.removeItem(Progress.key(p)));
 }
 moveOldProgress();
+if(!['flashcards','quiz'].some(p => localStorage.getItem(Progress.key(p)))) Mistakes.seed();
+
+/* «Сьогодні»: about ten minutes in up to three steps: old cards, mistakes, one training.
+   A page opened with ?today=<step> shows a bar that leads to the next step. */
+const Today = {
+  KEY:'fr.today', LEVELS:['A1','A2','B1','B2'], TRAIN:['gaps','gender','dictation','conj'],
+  step:new URLSearchParams(location.search).get('today'),
+  day(){ const d = new Date(); return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate(); },
+  level(){ const x = localStorage.getItem('fr.level'), p = Place.load().cards; return x || (p ? Place.levelOf(p.id).slice(1).toUpperCase() || 'B1' : 'A1'); },
+  load(){ let d = {}; try{ d = JSON.parse(localStorage.getItem(this.KEY)||'{}'); }catch(e){} return d.day === this.day() ? d : {day:this.day(), done:[]}; },
+  save(d){ localStorage.setItem(this.KEY, JSON.stringify(d)); },
+  due(page){ const skip = Skip.list(page); return SRS.dueKeys(page, Object.keys(SRS.load(page))).filter(k => !skip.has(k)).length; },
+  plan(){
+    const d = this.load(), level = this.level(), at = 'edito'+(level === 'B1' ? '' : '-'+level.toLowerCase()), name = id => pageOf(id).sec+', '+pageOf(id).label.toLowerCase();
+    const best = Object.keys(Mistakes.PAGES).map(p => [this.due(p), p]).sort((a, b) => b[0]-a[0])[0], cards = best[0] ? best[1] : at+'-words';
+    const wrong = Object.keys(Mistakes.load()).length, train = pageOf(this.TRAIN[Math.floor(Date.now()/86400000) % this.TRAIN.length]);
+    const steps = [
+      {id:'cards', title:best[0] ? 'Повторити картки' : 'Нові картки', text:(best[0] ? Math.min(best[0], 20)+' · ' : '20 · ')+name(cards), href:pageOf(cards).href+'?today=cards'},
+      {id:'mistakes', title:'Мої помилки', text:'до 10 запитань · у списку '+wrong, href:'mistakes.html?today=mistakes'},
+      {id:'train', title:train.label, text:'10 завдань · '+level, href:train.href+'?today=train&l='+level},
+    ];
+    // the steps are fixed when the day's work begins, even if the mistakes run out
+    const ids = d.ids || steps.map(s => s.id).filter(id => id !== 'mistakes' || wrong);
+    return steps.filter(s => ids.includes(s.id)).map(s => ({...s, done:d.done.includes(s.id)}));
+  },
+  /* the level is kept too: opening cards of another level does not change the plan */
+  begin(){ if(!localStorage.getItem('fr.level')) localStorage.setItem('fr.level', this.level()); const d = this.load(); if(!d.ids){ d.ids = this.plan().map(s => s.id); this.save(d); } },
+  bar(){
+    if(!this.step) return;
+    this.begin();
+    const plan = this.plan(), n = plan.findIndex(s => s.id === this.step); if(n < 0) return;
+    const el = document.createElement('div'); el.className = 'todaybar';
+    const last = !plan.some((s, k) => k !== n && !s.done);
+    el.innerHTML = `<span>Сьогодні · ${n+1} з ${plan.length}</span><button class="btn" type="button">${last ? 'Готово ✓' : 'Далі →'}</button>`;
+    el.lastChild.onclick = () => {
+      const d = this.load(); d.ids = d.ids || plan.map(s => s.id); d.done = [...new Set([...d.done, this.step])]; this.save(d);
+      const next = this.plan().find(s => !s.done); location.href = next ? next.href : 'index.html';
+    };
+    document.getElementById('chrome-main').prepend(el);
+  },
+};
 
 function shuffle(a){ a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; }
 function pick(a){ return a[Math.floor(Math.random()*a.length)] }

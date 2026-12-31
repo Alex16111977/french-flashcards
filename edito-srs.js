@@ -40,14 +40,25 @@ const SRS = {
   },
   /* «вивчено»: remembered three times, each time after the pause was over */
   LEARNED: 3,
-  stage(c){ return !c ? 'fresh' : c.box>=this.LEARNED ? 'known' : 'learning'; },
+  /* a card put back before its first answer keeps only the time of that (at), so that another device learns about it */
+  seen(c){ return !!c && !!(c.out || c.reps); },
+  stage(c){ return !this.seen(c) ? 'fresh' : c.out || c.box>=this.LEARNED ? 'known' : 'learning'; },
 
-  isDue(deck, k){ const c = this.load(deck)[k]; return !c || c.due <= Date.now(); },
+  /* «Уже знаю»: the card leaves the learning for good, until it is put back */
+  setOut(deck, k, on){
+    const d = this.load(deck), c = d[k] || {box:0, reps:0, due:0};
+    d[k] = {...c, at:Date.now()};
+    if(on) d[k].out = 1; else delete d[k].out;
+    this.save(deck, d);
+  },
+  isOut(deck, k){ return !!(this.load(deck)[k]||{}).out; },
+
+  isDue(deck, k){ const c = this.load(deck)[k]; return !this.seen(c) || !c.out && c.due <= Date.now(); },
   // cards already seen and now due for review
   dueKeys(deck, keys){ const d = this.load(deck), now = Date.now();
-    return keys.filter(k => d[k] && d[k].due <= now); },
+    return keys.filter(k => this.seen(d[k]) && !d[k].out && d[k].due <= now); },
   // never-studied cards
-  newKeys(deck, keys){ const d = this.load(deck); return keys.filter(k => !d[k]); },
+  newKeys(deck, keys){ const d = this.load(deck); return keys.filter(k => !this.seen(d[k])); },
 
   /* a study queue: all due reviews first, then up to `newLimit` fresh cards */
   queue(deck, keys, newLimit){
@@ -59,7 +70,7 @@ const SRS = {
   stats(deck, keys){
     const d = this.load(deck), now = Date.now();
     let seen=0, due=0, learned=0;
-    keys.forEach(k=>{ const c=d[k]; if(c){ seen++; if(c.due<=now) due++; if(c.box>=this.LEARNED) learned++; } });
+    keys.forEach(k=>{ const c=d[k]; if(this.seen(c)){ seen++; if(!c.out && c.due<=now) due++; if(this.stage(c)==='known') learned++; } });
     return { total:keys.length, seen, due, learned, fresh:keys.length-seen };
   },
 };
@@ -84,6 +95,16 @@ const Streak = {
   current(){ const s=this.load(); if(!s.last) return 0;
     return (s.last===this.today()||s.last===this.yesterday()) ? (s.streak||0) : 0; },
   todayCount(){ const s=this.load(); return s.last===this.today() ? (s.today||0) : 0; },
+};
+
+/* ---- a card passed with → does not come back until tomorrow ---- */
+const Skip = {
+  KEY:'fr.skip',
+  load(){ let d = {}; try{ d = JSON.parse(localStorage.getItem(this.KEY)||'{}'); }catch(e){} return d.day === Streak.today() ? d : {day:Streak.today()}; },
+  save(d){ localStorage.setItem(this.KEY, JSON.stringify(d)); },
+  list(deck){ return new Set(this.load()[deck]||[]); },
+  add(deck, fr){ const d = this.load(); d[deck] = [...new Set([...(d[deck]||[]), fr])]; this.save(d); },
+  clear(deck){ const d = this.load(); delete d[deck]; this.save(d); },
 };
 
 /* ---- quiz: which typed answers count as correct for a card ---- */

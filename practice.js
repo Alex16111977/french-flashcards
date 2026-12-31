@@ -41,7 +41,7 @@ function weakTest(srsOf, progressOf, now){
   return (level, kind, fr) => {
     const deck = deckName(level, kind); if(!deck) return false;
     const m = memo[deck] ||= {srs: srsOf(deck), hard: new Set(progressOf(deck).unknown || [])};
-    return m.hard.has(fr) || !!(m.srs[fr] && m.srs[fr].due <= now);
+    return m.hard.has(fr) || !!(m.srs[fr] && m.srs[fr].reps !== 0 && !m.srs[fr].out && m.srs[fr].due <= now);
   };
 }
 
@@ -196,13 +196,13 @@ function searchCards(index, query){
 
 /* ---- a round: no repeats, a missed item comes back a few items later ---- */
 function makeRound(items){
-  const left = shuffle(items);
+  const left = shuffle(items).slice(0, typeof Today !== 'undefined' && Today.step ? 10 : Infinity);
   return {next: () => left.shift() || null, again: x => left.splice(Math.min(4, left.length), 0, x), left: () => left.length};
 }
 
 /* ================= page parts ================= */
 const html = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const LEVEL_NAME = {key: 'Ключові неправильні', all: 'Усе', A: 'Базовий словник', B1: 'Édito B1', B2: 'Édito B2'};
+const LEVEL_NAME = {key: 'Ключові неправильні', all: 'Усе', A1: 'Édito A1', A2: 'Édito A2', B1: 'Édito B1', B2: 'Édito B2'};
 const chipHtml = (on, val, text, off) => `<button class="chip ${on ? 'active' : ''}" aria-pressed="${!!on}" data-v="${html(val)}" ${off ? 'disabled' : ''}>${html(text)}</button>`;
 function chipRow(el, list, on, pick){
   const left = el.scrollLeft;
@@ -211,6 +211,7 @@ function chipRow(el, list, on, pick){
 }
 /* level and unit chips; f = {level, unit}, change() runs after a choice */
 function levelBar(levelsEl, unitsEl, levels, units, f, change){
+  const asked = new URLSearchParams(location.search).get('l'); if(levels.includes(asked)) f.level = asked;   // ?l=A2 opens that level
   const draw = () => {
     chipRow(levelsEl, levels.map(l => [l, LEVEL_NAME[l]]), v => v === f.level, v => { f.level = v; f.unit = 'all'; draw(); change(); });
     const names = units[f.level]; unitsEl.style.display = names ? '' : 'none';
@@ -218,7 +219,12 @@ function levelBar(levelsEl, unitsEl, levels, units, f, change){
   };
   draw();
 }
-const inFilter = (c, f) => (f.level === 'all' || c.level === f.level) && (f.unit === 'all' || c.unit === f.unit);
+/* base cards have the level A; the learner sees A1, A2 or the level of the old list */
+const levelOf = c => c.level !== 'A' ? c.level : c.deck ? c.deck.slice(-2).toUpperCase() : (c.sub || '').slice(-2);
+/* «Уже знаю» on the card pages: not asked anywhere */
+const outMemo = {};
+const isOut = c => { const d = c.deck ? c.deck + DECK_KIND[c.kind] : deckName(c.level, c.kind); return !!d && !!((outMemo[d] ||= SRS.load(d))[c.fr] || {}).out; };
+const inFilter = (c, f) => !isOut(c) && (f.level === 'all' || levelOf(c) === f.level) && (f.unit === 'all' || c.unit === f.unit);
 /* buttons for letters that are missing on a Ukrainian keyboard */
 function accentBar(el, input){
   el.className = 'accents';

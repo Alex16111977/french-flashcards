@@ -1,7 +1,7 @@
 /* ============================================================
-   Вправи до сторінок «Vocabulaire» Édito A2 і B1: ті самі теми й типи завдань,
+   Вправи до сторінок «Vocabulaire» Édito A2, B1 і B2: ті самі теми й типи завдань,
    але речення та визначення власні.
-   # рівень|юніт|назва|теми карток (для A2 — назва теми, для B1 — теми через ;)
+   # рівень|юніт|назва|теми карток (для A2 — назва теми, для B1 і B2 — теми через ;)
    g|речення з [відповіддю]|переклад       (усі пропуски теми мають спільний банк слів)
    останнє поле, якщо є: картка для «Моїх помилок» («-» — без картки); інакше її знаходить answerCard()
    d|визначення французькою|відповідь
@@ -488,6 +488,246 @@ d|Une personne qui vote.|l'électeur
 d|Le système où le peuple choisit ses représentants.|la démocratie
 d|Une vie difficile, sans argent ni travail stables.|la précarité
 x|la bonté, la solidarité, la bienveillance, *le Sénat|Le Sénat — орган влади, решта — цінності.
+# B2|1|Жива природа і море|Le monde vivant;La faune et la flore;Le monde marin
+g|Caché dans les hautes herbes, le lion guette sa [proie].|Сховавшись у високій траві, лев чатує на здобич.
+g|En rasant la forêt, on prive ces singes de leur [habitat] naturel.|Вирубуючи ліс, люди позбавляють цих мавп природного середовища.
+g|Les plongeurs ont croisé un [banc] de poissons argentés.|Водолазам трапився косяк сріблястих риб.
+g|Les [racines] de ce vieux chêne soulèvent le trottoir.|Коріння цього старого дуба піднімає тротуар.
+g|Pour protéger le [littoral], on ne peut plus construire si près de la mer.|Щоб захистити узбережжя, будувати так близько до моря вже не можна.
+d|Un mammifère volant qui chasse la nuit.|la chauve-souris
+d|Un animal sans colonne vertébrale, comme l'escargot ou la méduse.|l'invertébré
+d|De minuscules organismes qui flottent dans la mer et nourrissent les baleines.|le plancton
+x|le thon, le requin gris, la tortue luth, *l'algue|L'algue — водорість, решта — морські тварини.
+# B2|1|Екологічний спосіб життя|La dégradation de l'environnement;Une démarche écologique;Choisir le zéro déchet
+g|Elle achète son riz en [vrac] et le verse dans ses propres bocaux.|Вона купує рис на вагу й пересипає у власні банки.
+g|Très [soucieux] de son impact sur la planète, mon voisin ne prend plus l'avion.|Мій сусід дуже дбає про свій вплив на планету й більше не літає літаком.
+g|Avant de sortir la poubelle, il faut [trier] ses déchets.|Перш ніж виносити сміття, його треба посортувати.
+g|La région accorde une [subvention] aux agriculteurs qui passent au bio.|Регіон надає субсидію фермерам, які переходять на органічне виробництво.
+g|La [déforestation] progresse : des milliers d'arbres disparaissent chaque jour.|Вирубування лісів триває: щодня зникають тисячі дерев.
+d|Du pétrole qui se répand dans la mer et salit les plages.|la marée noire
+d|On la remplit d'eau et on l'emporte pour boire en chemin.|la gourde
+d|La disparition définitive d'une espèce.|l'extinction
+x|le cabas, le sac en toile, le sac-poubelle, *le dentifrice|Le dentifrice — зубна паста, решта — сумки та мішки.
+# B2|2|Гроші та споживання|Payer;L'économie;La société de consommation;La sphère de l'influence
+g|Ils ne prennent pas la carte : il faut payer en argent [liquide].|Картки вони не приймають: треба платити готівкою.
+g|Le café coûtait trois euros ; j'ai donné cinq euros et le serveur m'a rendu la [monnaie].|Кава коштувала три євро; я дав п'ять, і офіціант повернув мені решту.
+g|Mon lave-linge est tombé en [panne] : il ne tourne plus.|Моя пральна машина зламалася: вона більше не крутить.
+g|Le magasin réparera ma montre gratuitement : elle est encore sous [garantie].|Магазин безкоштовно полагодить мій годинник: він ще на гарантії.
+g|Sa chaîne de cuisine compte déjà un million d'[abonnés].|Її кулінарний канал має вже мільйон підписників.
+d|La hausse générale des prix.|l'inflation
+d|La période où les magasins baissent leurs prix.|les soldes
+d|Une machine où l'on retire des billets.|le distributeur
+x|le billet, la pièce, la carte bleue, *la dérive|La dérive — небажане відхилення, решта — засоби оплати.
+# B2|2|Від виробника до покупця|L'origine des produits;Les circuits de distribution;Alternatives;Verbes + à;Verbes + de
+g|Regarde l'[étiquette] : ce pull a été fabriqué au Portugal.|Подивися на етикетку: цей светр пошили в Португалії.
+g|J'achète mes légumes en circuit [court], directement à la ferme.|Я купую овочі без посередників, просто на фермі.
+g|Ils adorent [chiner] : dimanche, ils ont déniché une lampe des années 1950.|Вони обожнюють шукати старовинні речі: у неділю знайшли лампу 1950-х років.
+g|Les yaourts sont au [rayon] frais, au fond du magasin.|Йогурти лежать у відділі охолоджених продуктів, у глибині магазину.
+g|Après des mois de discussions, les deux entreprises sont [parvenues] à un accord.|Після місяців переговорів обидві компанії дійшли згоди.|parvenir
+d|La possibilité de suivre un produit depuis sa fabrication jusqu'à la vente.|la traçabilité
+d|Un marché où l'on vend de vieux objets.|la brocante
+d|Un petit objet sans valeur.|la babiole
+x|le grossiste, le détaillant, l'intermédiaire, *le coton|Le coton — бавовна, решта — учасники торгівлі.
+# B2|3|Навчання та іспити|La formation;L'accès à l'enseignement supérieur;Les établissements de formation;Les personnes;L'organisation des enseignements;L'évaluation
+g|Ses notes sont trop faibles : il va devoir [redoubler] sa première année.|У нього надто низькі оцінки: доведеться повторювати перший курс.
+g|Grâce à une [bourse], elle a pu étudier sans travailler le soir.|Завдяки стипендії вона змогла навчатися, не підробляючи вечорами.
+g|Une semaine en cours, trois semaines en entreprise : il étudie en [alternance].|Тиждень занять, три тижні на підприємстві: він поєднує навчання з роботою.
+g|Elle a eu son bac avec la [mention] « très bien ».|Вона склала випускні іспити з відзнакою.
+g|Les étudiants qui ont échoué en mai passent les épreuves de [rattrapage] en juin.|Студенти, які не склали іспитів у травні, перескладають їх у червні.
+d|Ne pas aller en classe alors qu'on devrait y être.|sécher les cours
+d|Une épreuve où seuls les meilleurs candidats sont pris.|le concours
+d|Il découvre un métier auprès d'un artisan ou dans une entreprise.|l'apprenti
+x|le séminaire, le cours magistral, la conférence, *le boursier|Le boursier — стипендіат, решта — форми занять.
+# B2|3|Робота і кар'єра|Le travail;L'entreprise;Les secteurs d'activités;La recherche d'emploi;Les conditions de travail;Le départ d'une entreprise
+g|Les conducteurs se sont mis en [grève] pour obtenir une augmentation.|Водії застрайкували, щоб домогтися підвищення зарплати.
+g|Après trois contrats courts, elle a enfin signé un [CDI].|Після трьох короткострокових контрактів вона нарешті отримала безстроковий.
+g|À soixante-quatre ans, il a pris sa [retraite] et s'est installé au bord de la mer.|У шістдесят чотири роки він вийшов на пенсію й оселився біля моря.
+g|Il n'y avait pas d'annonce, alors j'ai envoyé une candidature [spontanée].|Оголошення не було, тож я надіслав резюме з власної ініціативи.
+g|En pleine crise, l'usine va [licencier] cent ouvriers.|У розпал кризи завод звільнить сто робітників.
+d|Quitter son emploi de sa propre volonté.|démissionner
+d|Le document qui indique chaque mois le salaire versé.|la fiche de paie
+d|Une jeune entreprise innovante.|la start-up
+x|le tourisme, la finance, l'agriculture, *la mutation|La mutation — переведення на інше місце роботи, решта — галузі.
+# B2|4|Цифрове життя|Les outils du numérique;Les utilisations;Le rapport au numérique;Les risques en ligne;La dématérialisation des services;Mots des documents
+g|Choisissez un mot de [passe] d'au moins douze caractères.|Виберіть пароль щонайменше з дванадцяти символів.
+g|Pense à [sauvegarder] tes données avant de changer d'ordinateur.|Не забудь зробити резервну копію даних, перш ніж міняти комп'ютер.
+g|Elle est [accro] à son téléphone : elle le regarde cent fois par jour.|Вона залежна від телефона: зазирає в нього сто разів на день.
+g|Mon grand-père n'est pas à l'[aise] avec les démarches en ligne.|Дідусеві непросто оформлювати щось через інтернет.
+g|J'ai copié toutes mes photos sur un [disque] dur.|Я скопіював усі фотографії на жорсткий диск.
+d|Une escroquerie : un faux message de votre banque vous demande vos codes.|l'hameçonnage
+d|La grande difficulté à se servir des outils informatiques.|l'illectronisme
+d|La personne à qui l'on envoie une lettre ou un message.|le destinataire
+x|le smartphone, la tablette, l'ordinateur, *le guichet|Le guichet — віконце в установі, решта — пристрої.
+# B2|4|Слова і чутки|Les verbes « déclaratifs »;Paroles;Autres verbes de parole
+g|Le bébé dort, il faut [chuchoter].|Малюк спить, треба говорити пошепки.
+g|Je te [jure] que je n'ai rien cassé !|Присягаюся, я нічого не розбив!|jurer
+g|Après trois heures d'interrogatoire, le suspect a [avoué] le vol.|Після тригодинного допиту підозрюваний зізнався в крадіжці.
+g|Il se [vante] sans cesse de ses succès, c'est agaçant.|Він без кінця хвалиться своїми успіхами, це дратує.
+g|Elle n'a cité aucun nom, mais l'[allusion] était claire.|Вона не назвала жодного імені, але натяк був зрозумілий.
+d|Une nouvelle qui circule sans qu'on sache si elle est vraie.|la rumeur
+d|Dire volontairement quelque chose de faux.|mentir
+d|Dire qu'on n'a pas fait ce dont on est accusé.|nier
+x|bafouiller, bégayer, balbutier, *hurler|Hurler — «горлати», решта — говорити нечітко, затинаючись.
+# B2|5|Війна і мир|La période;Chronologie;Les acteurs de l'Histoire;En cas de conflit;Mettre à l'honneur
+g|Le 11 novembre, la France rend [hommage] aux soldats morts pour le pays.|11 листопада Франція вшановує солдатів, полеглих за країну.
+g|Les deux pays ont enfin signé un [traité] de paix.|Обидві країни нарешті підписали мирний договір.
+g|Pendant des mois, les soldats ont vécu dans la boue des [tranchées].|Місяцями солдати жили в багнюці окопів.
+g|Le [débarquement] des Alliés en Normandie a commencé le 6 juin 1944.|Висадка союзників у Нормандії почалася 6 червня 1944 року.
+g|En août 1914, mon arrière-grand-père a été [mobilisé] et envoyé au front.|У серпні 1914 року мого прадіда мобілізували й відправили на фронт.
+d|Une femme dont le mari est mort.|la veuve
+d|Un roi ou une reine, par exemple.|le monarque
+d|Le fait de perdre une guerre ou une bataille.|la défaite
+x|l'Antiquité, le Moyen Âge, la Renaissance, *l'ambulancier|L'ambulancier — водій швидкої, решта — історичні періоди.
+# B2|5|Спадщина, міграція, числа|L'égalité et les droits;Le patrimoine;L'immigration;Indiquer un nombre;Indiquer une quantité;Indiquer une fraction;Indiquer une majorité ou une minorité;Pour moduler un chiffre;Pour comparer
+g|La [moitié] des élèves, soit 50 %, parlent une autre langue à la maison.|Половина учнів, тобто 50 %, удома говорить іншою мовою.
+g|Par [rapport] à l'an dernier, le musée a reçu plus de visiteurs.|Порівняно з минулим роком музей прийняв більше відвідувачів.
+g|Ingénieure de formation, elle est [surqualifiée] pour ce poste de caissière.|Вона інженерка за освітою, тож має зависоку кваліфікацію для посади касирки.
+g|Les ouvriers ont monté un [échafaudage] pour réparer le toit de l'église.|Робітники поставили риштування, щоб полагодити дах церкви.
+g|Après dix ans à Lille, il a acquis la [nationalité] française.|Після десяти років у Ліллі він набув французького громадянства.
+d|Une personne qui vient du même pays que nous.|le compatriote
+d|Mille millions.|le milliard
+d|La présence d'autant de femmes que d'hommes dans une assemblée.|la parité
+x|le tiers, le quart, un cinquième, *la gargouille|La gargouille — гаргулья, решта — частини цілого.
+# B2|6|Краєвиди й погода|La montagne;La végétation;La mer;Les cours d'eau;Les adjectifs du paysage;Les bâtiments anciens;La météo
+g|Le mont Blanc [culmine] à plus de 4 800 mètres.|Монблан сягає понад 4800 метрів.
+g|La Seine se [jette] dans la Manche.|Сена впадає в Ла-Манш.|se jeter dans
+g|Du haut de la colline, on voit des vignes à [perte] de vue.|З вершини пагорба видно виноградники, яким немає кінця-краю.
+g|À marée [basse], on ramasse des coquillages sur le sable.|Під час відпливу ми збираємо мушлі на піску.
+g|Prends ton parapluie, on annonce des [averses] cet après-midi.|Візьми парасольку, по обіді обіцяють зливи.
+d|Un groupe d'îles.|l'archipel
+d|Une tour dont la lumière guide les bateaux.|le phare
+d|Une fine couche de glace qui rend la route dangereuse.|le verglas
+x|le ruisseau, la rivière, le torrent, *le verger|Le verger — фруктовий сад, решта — водні потоки.
+# B2|6|Пригоди на природі|Voyager;Les sports de plein air;L'équipement sportif;L'effort physique;L'accident;Se rapprocher de la nature;Le mental
+g|Il faisait si doux que nous avons dormi à la belle [étoile].|Було так тепло, що ми ночували просто неба.
+g|En descendant du refuge, elle s'est [foulé] la cheville.|Спускаючись від гірського притулку, вона підвернула ногу.
+g|Ces chaussures neuves m'ont donné des [ampoules] aux pieds.|Нові черевики натерли мені ноги до пухирів.
+g|Pendant les vacances, oublie le travail et essaie de lâcher [prise].|У відпустці забудь про роботу й спробуй відпустити ситуацію.
+g|En haute [saison], tous les gîtes sont complets.|У розпал сезону в усіх гостьових будинках немає місць.
+d|Elle indique toujours le nord.|la boussole
+d|Qui ne recule devant aucun danger.|intrépide
+d|Un chemin étroit dans la nature.|le sentier
+x|la corde, le piolet, le casque, *la plaie|La plaie — рана, решта — спорядження.
+# B2|7|Преса, радіо, телебачення|L'actualité;La presse;La radio;Les chaînes d'information en continu
+g|Le scandale fait la [une] de tous les journaux ce matin.|Сьогодні вранці скандал на перших шпальтах усіх газет.
+g|La ministre a répondu aux journalistes lors d'une conférence de [presse].|Міністерка відповіла журналістам на пресконференції.
+g|Nous sommes en [direct] de Marseille, où la tempête vient d'arriver.|Ми в прямому ефірі з Марселя, куди щойно дійшла буря.
+g|Dans le métro, j'écoute un [podcast] sur l'histoire de l'art.|У метро я слухаю подкаст з історії мистецтва.
+g|Elle [feuillette] une revue dans la salle d'attente.|Вона гортає журнал у приймальні.
+d|Un journal qui paraît une fois par semaine.|l'hebdomadaire
+d|L'interdiction de publier certaines informations.|la censure
+d|Une nouvelle importante qu'un journaliste révèle avant tous les autres.|le scoop
+x|l'auditeur, le téléspectateur, le lectorat, *le tirage|Le tirage — наклад, решта — ті, хто слухає, дивиться чи читає.
+# B2|7|Фейки та плітки|La désinformation;Le bruit qui court;Lutter contre les fake news
+g|Pour être sûr des faits, un bon journaliste doit [croiser] plusieurs sources.|Щоб упевнитися у фактах, добрий журналіст має звірити кілька джерел.
+g|Ce site n'est pas [fiable] : il invente la moitié de ses articles.|Цьому сайту не можна довіряти: половину статей він вигадує.
+g|Ils ne se parlaient plus à cause d'un simple [malentendu].|Вони не розмовляли через звичайне непорозуміння.
+g|L'école doit aider les jeunes à développer leur [esprit] critique.|Школа має допомагати молоді розвивати критичне мислення.
+g|L'actrice a publié un message pour [démentir] la rumeur de son divorce.|Акторка опублікувала допис, щоб спростувати чутки про своє розлучення.
+d|Une fausse nouvelle inventée pour faire une blague.|le canular
+d|Une histoire étrange que beaucoup de gens répètent comme si elle était vraie.|la légende urbaine
+d|Un plan secret de plusieurs personnes contre quelqu'un.|le complot
+x|filtrer les infos, contrôler les sources, hiérarchiser les infos, *propager une rumeur|Propager une rumeur — поширювати чутку, решта — способи не дати себе обдурити.
+# B2|8|Тіло і зовнішність|Le squelette;Les organes;Les fonctions corporelles;La tête;La chirurgie esthétique;L'aspect physique
+g|Quand il n'est pas d'accord, il fronce les [sourcils].|Коли він не згоден, то хмурить брови.
+g|En plein cours, nous avons été pris d'un [fou] rire.|Посеред уроку на нас напав нестримний сміх.
+g|« Quelle est votre [pointure] ? — Je chausse du 39. »|«Який у вас розмір взуття?» — «Тридцять дев'ятий».
+g|La fumée du tabac abîme les [poumons].|Тютюновий дим шкодить легеням.
+g|Elle manque de [confiance] en elle et n'ose pas parler en public.|Їй бракує впевненості в собі, і вона не наважується виступати на людях.
+d|La marque qui reste sur la peau après une blessure.|la cicatrice
+d|Il bat et fait circuler le sang dans tout le corps.|le cœur
+d|La partie arrière du cou.|la nuque
+x|la rotule, la phalange, le tibia, *la paupière|La paupière — повіка, решта — кістки.
+# B2|8|У лікаря|L'état de santé;Soigner;La maladie;Les pathologies;Les symptômes;Le traitement;Les blessures
+g|Le médecin m'a [prescrit] des antibiotiques pour une semaine.|Лікар виписав мені антибіотики на тиждень.
+g|J'ai le [vertige] dès que je monte sur une échelle.|Щойно стаю на драбину, мені паморочиться в голові.
+g|À cause de la chaleur, une passagère a fait un [malaise] dans le métro.|Через спеку пасажирці стало зле в метро.
+g|L'infirmière m'a pris la [tension] : 12/8, tout va bien.|Медсестра поміряла мені тиск: 120 на 80, усе гаразд.
+g|Étalez cette [pommade] sur la brûlure deux fois par jour.|Наносьте цю мазь на опік двічі на день.
+d|Un très fort mal de tête.|la migraine
+d|Une infection qui fait très mal à la gorge.|l'angine
+d|Une image des os prise à l'hôpital.|la radiographie
+x|la coupure, la fracture, l'entorse, *la gélule|La gélule — капсула, решта — травми.
+# B2|9|Житло і спільний простір|Les lieux;L'habitat;L'hospitalité;Le vivre-ensemble;Les classes sociales;Les espaces de partage;La participation sociale;Les tiers lieux;L'habitat partagé
+g|Pour ce studio, le [loyer] est de six cents euros par mois.|Оренда цієї студії коштує шістсот євро на місяць.
+g|Des amis m'ont [hébergé] une semaine, le temps de trouver un appartement.|Друзі прихистили мене на тиждень, поки я шукав квартиру.
+g|C'est une association à but non [lucratif] : elle ne cherche pas à gagner d'argent.|Це неприбуткова організація: вона не прагне заробляти.
+g|L'escalier et le hall font partie des [parties] communes de l'immeuble.|Сходи й хол належать до спільних приміщень будинку.
+g|Entre les plus riches et les plus pauvres, le [fossé] se creuse.|Прірва між найбагатшими й найбіднішими глибшає.
+d|Le fait d'habiter à plusieurs dans un appartement pour partager les frais.|la colocation
+d|La pièce où l'on lave le linge.|la buanderie
+d|Un citadin qui s'est installé à la campagne.|le néorural
+x|le plafond, le plancher, le toit, *le scrutin|Le scrutin — голосування, решта — частини будинку.
+# B2|9|Кількість, міри, документи|Les quantités précises;Calculer;La quantité approximative;L'abondance;La pénurie;Les mesures;La naturalisation
+g|Dix [divisé] par deux égale cinq.|Десять поділити на два дорівнює п'ять.
+g|Juste une [goutte] de lait dans mon café, s'il vous plaît.|Лише краплинку молока в каву, будь ласка.
+g|Une [dizaine] de personnes attendaient, neuf ou onze peut-être.|Чекало з десяток людей, може, дев'ять чи одинадцять.
+g|Les hôpitaux font face à une grave [pénurie] de médicaments.|Лікарням гостро бракує ліків.
+g|Pour votre dossier, il faut un acte de [naissance] récent.|До вашої справи потрібне нещодавно видане свідоцтво про народження.
+d|Une période de dix ans.|la décennie
+d|Mille kilos.|la tonne
+d|La situation de quelqu'un qui a dû quitter son pays et vit loin de lui.|l'exil
+x|la foule, la masse, la kyrielle, *la privation|La privation — нестача, позбавлення, решта означає велику кількість.
+# B2|10|Багатство мови|Les registres de langue;La richesse linguistique;Les mots-valises;Les accents;Le bilinguisme;L'écriture inclusive;L'orthographe
+g|« Poser un lapin à quelqu'un » est une expression [idiomatique].|«Poser un lapin à quelqu'un» — це ідіома.
+g|Elle vit à Paris depuis vingt ans, mais elle a gardé l'[accent] du Sud.|Вона живе в Парижі двадцять років, але зберегла південну вимову.
+g|Il y a une [faute] d'orthographe dans ton message : « beaucoup » prend un p.|У твоєму повідомленні орфографічна помилка: у слові «beaucoup» пишеться p.
+g|« Content » et « heureux » sont des [synonymes].|«Content» і «heureux» — синоніми.
+g|Ne me raconte pas la fin, tu vas me [divulgâcher] le film !|Не розповідай мені кінцівку, ти зіпсуєш мені фільм!
+d|Un mot qui vient d'être créé.|le néologisme
+d|Un exercice où l'on écrit un texte lu à voix haute.|la dictée
+d|Une façon de parler qui inverse les syllabes des mots.|le verlan
+x|le mépris, le rejet, la xénophobie, *la nuance|La nuance — відтінок, решта — вороже ставлення.
+# B2|10|Мистецтво переконувати|Structurer son propos;L'éloquence;Développer une idée
+g|L'[accroche] doit donner envie d'écouter la suite du discours.|Вступна фраза має викликати бажання слухати далі.
+g|La prise de [parole] en public me stresse beaucoup.|Публічні виступи — великий стрес для мене.
+g|Ton argument est faible : il faut l'[étayer] avec des chiffres.|Твій аргумент слабкий: його треба підкріпити цифрами.
+g|Je n'ai pas compris la question, pouvez-vous la [reformuler] ?|Я не зрозумів запитання, можете поставити його інакше?
+g|Écris d'abord ton texte au [brouillon], tu le recopieras au propre ensuite.|Спершу напиши текст на чернетці, а потім перепишеш начисто.
+d|Une petite histoire vraie, amusante ou curieuse.|l'anecdote
+d|La dernière partie d'un exposé.|la conclusion
+d|La personne qui prononce un discours.|l'orateur
+x|l'introduction, la problématique, la transition, *l'éloquence|L'éloquence — красномовство, решта — складники виступу.
+# B2|11|Технології та космос|Le progrès;Les nouvelles technologies;La conquête spatiale;Au fil des documents
+g|La [fusée] a décollé hier soir avec trois astronautes à bord.|Учора ввечері ракета злетіла з трьома астронавтами на борту.
+g|Mon téléphone se déverrouille grâce à la reconnaissance [faciale].|Мій телефон розблоковується за допомогою розпізнавання обличчя.
+g|Le satellite a été placé en [orbite] autour de la Terre.|Супутник вивели на орбіту навколо Землі.
+g|Le robot a [prélevé] un peu de sol martien pour l'analyser.|Робот узяв трохи марсіанського ґрунту на аналіз.
+g|Huit cents internautes ont payé ce projet grâce au financement [participatif].|Цей проєкт оплатили вісімсот користувачів інтернету завдяки краудфандингу.
+d|Un petit appareil volant sans pilote.|le drone
+d|Une machine qui fabrique des objets couche par couche.|l'imprimante 3D
+d|Le choc entre deux objets en mouvement.|la collision
+x|l'algorithme, la robotique, l'intelligence artificielle, *la récolte|La récolte — урожай, решта — технології.
+# B2|11|Клімат і зміни|Le changement climatique;Changer, le changement;L'amélioration;L'aggravation;L'augmentation;La diminution;La couleur;Le changement d'état;L'absence de changement
+g|Il n'a pas plu depuis trois mois : la [sécheresse] inquiète les agriculteurs.|Дощу не було три місяці: посуха непокоїть фермерів.
+g|La [fonte] des glaces fait monter le niveau de la mer.|Через танення льодовиків піднімається рівень моря.
+g|En automne, les feuilles [jaunissent] avant de tomber.|Восени листя жовкне, а потім опадає.|jaunir
+g|Le vent et le soleil sont des sources d'énergies [renouvelables].|Вітер і сонце — джерела відновлюваної енергії.
+g|Il faut trouver un [équilibre] entre l'économie et la protection de la nature.|Треба знайти рівновагу між економікою та захистом природи.
+d|L'eau d'un fleuve envahit les rues et les maisons.|l'inondation
+d|Le fait de devenir plus court.|le raccourcissement
+d|Le passage de l'eau à l'état de vapeur.|l'évaporation
+x|la hausse, l'accroissement, l'expansion, *la baisse|La baisse — зниження, решта — зростання.
+# B2|12|Світ мистецтва|Le monde de l'art;Les pratiques artistiques;L'appréciation positive;L'appréciation négative;La littérature;Au fil des documents
+g|Ce tableau a été vendu aux [enchères] pour deux millions d'euros.|Цю картину продали на аукціоні за два мільйони євро.
+g|Il n'a jamais pris de cours de dessin : c'est un [autodidacte].|Він ніколи не вчився малювати на курсах: він самоук.
+g|La galerie nous invite au [vernissage] de l'exposition, jeudi à 18 heures.|Галерея запрошує нас на відкриття виставки в четвер о 18-й.
+g|L'[intrigue] du roman est si compliquée que je m'y suis perdu.|Сюжет роману такий складний, що я в ньому заплутався.
+g|Longtemps [méconnue], cette peintre est aujourd'hui exposée partout.|Цю художницю довго не знали, а нині її виставляють усюди.
+d|Une grande peinture réalisée directement sur un mur.|la fresque
+d|Tout ce que les voleurs ont emporté.|le butin
+d|Il surveille un musée ou un magasin.|le vigile
+x|l'aquarelle, la sculpture, la photographie, *l'ordonnance|L'ordonnance — рецепт лікаря, решта — види мистецтва.
+# B2|12|Почуття та емоції|La colère;L'énervement;L'inquiétude;La gêne;La joie;La surprise;La tristesse;Exprimer ses sentiments et ses émotions
+g|Ne te fais pas de [souci] : tout va bien se passer.|Не хвилюйся: усе буде добре.
+g|Elle s'est [emportée] contre son frère et a claqué la porte.|Вона розлютилася на брата й грюкнула дверима.|s'emporter
+g|En regardant ses photos d'enfance, il ressent de la [nostalgie].|Коли він дивиться на дитячі фотографії, його охоплює ностальгія.
+g|À mon grand [étonnement], il a accepté tout de suite.|На мій превеликий подив, він одразу погодився.
+g|Après une heure de yoga, elle se sent [apaisée] et dort mieux.|Після години йоги вона почувається спокійною і краще спить.
+d|Une colère très violente.|la fureur
+d|Ressentir et montrer une très grande joie.|jubiler
+d|Le sentiment de quelqu'un qui a peur de ce qui pourrait arriver.|l'inquiétude
+x|la mélancolie, la peine, la détresse, *la bonne humeur|La bonne humeur — гарний настрій, решта — смуток.
 `.trim().split('\n# ').map((block, i) => {
   const [head, ...rows] = block.replace(/^# /, '').split('\n'), [level, unit, title, themes] = head.split('|');
   const of = k => rows.filter(r => r.startsWith(k + '|')).map(r => r.slice(2).split('|'));

@@ -64,13 +64,13 @@
 <script>
 renderChrome('exercises');
 const $ = id => document.getElementById(id), KEY = 'fr.exercises';
-const SETS = exerciseSets(EXERCISES, baseCards(), B1.cards), saved = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } };
+const SETS = exerciseSets(EXERCISES, baseCards(), B1.cards, B2.cards), saved = () => { try{ return JSON.parse(localStorage.getItem(KEY) || '{}'); }catch(e){ return {}; } };
 const store = saved(); let level = store.level || 'A2', mode = store.mode || 'pick', set = null, round = null, q = null, done = false, right = 0, total = 0, wrong = [];
 const keep = x => localStorage.setItem(KEY, JSON.stringify({...saved(), ...x}));
 const ASK = {g: 'яке слово пропущено?', d: 'про що йдеться?', x: 'яке слово зайве?', p: 'з\'єднай пари'};
 
 function draw(){
-  chipRow($('levels'), ['A1', 'A2', 'B1'].map(l => [l, `Édito ${l} · ${SETS.filter(s => s.level === l).length}`]), l => l === level, l => { level = l; keep({level}); draw(); });
+  chipRow($('levels'), ['A1', 'A2', 'B1', 'B2'].map(l => [l, `Édito ${l} · ${SETS.filter(s => s.level === l).length}`]), l => l === level, l => { level = l; keep({level}); draw(); });
   chipRow($('modes'), [['pick', 'Вибирати слово'], ['type', 'Писати самому']], m => m === mode, m => { mode = m; keep({mode}); draw(); });
   const best = saved().best || {}, list = SETS.filter(s => s.level === level);
   $('list').innerHTML = list.map((s, i) => `<div class="panel"><span class="kicker">${s.unit ? 'Юніт ' + s.unit : 'Словник'}</span><h3>${html(s.title)}</h3>

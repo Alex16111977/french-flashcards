@@ -62,7 +62,7 @@
     <button class="ctrl no" id="noBtn" title="ще не знаю"><span>✗</span><small id="noIn"></small></button>
     <button class="ctrl sp" id="spBtn" title="озвучити">🔊</button>
     <button class="ctrl ok" id="okBtn" title="знаю"><span>✓</span><small id="okIn"></small></button>
-    <button class="ctrl sm" id="nextBtn" title="→ наступна">→</button>
+    <button class="ctrl sm" id="nextBtn" title="→ пропустити до завтра">→</button>
   </div>
 </div>
 
@@ -113,7 +113,7 @@ function draw(c){
 const back=Place.resume(PAGE);
 if(back&&EDITO_EXPR.some(e=>e.fr===back.fr&&(back.cat==='all'||catOf(e)===back.cat))){ cat=back.cat; startCards(back); }
 else startCards();
-Place.detail=()=>listMode!=='all'||!cards.length?null:{cat,fr:cards[i].fr,text:document.querySelector('#cats .active').textContent+' · '+cards[i].fr};
+Place.detail=()=>!['study','all'].includes(listMode)||!cards.length?null:{cat,fr:cards[i].fr,text:document.querySelector('#cats .active').textContent+' · '+cards[i].fr};
 </script>
 </body>
 </html>

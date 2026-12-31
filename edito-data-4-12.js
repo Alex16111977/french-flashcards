@@ -73,7 +73,7 @@ const EDITO_RAW2 = [
   {"fr":"le restaurant solidaire","ipa":"lə ʁɛstɔʁɑ̃ sɔlidɛʁ","ua":"соціальний (благодійний) ресторан","en":"a charity restaurant","de":"das solidarische Restaurant","theme":"La cuisine solidaire"}
  ],
  "expressions":[
-  {"fr":"aller à guindaille (Belgique)","ua":"іти гуляти, бенкетувати (Бельгія)","en":"to go out partying (Belgium)","de":"feiern gehen (Belgien)"},
+  {"fr":"aller à guindaille (Belgique)","ua":"іти на гулянку, тусуватися (Бельгія)","en":"to go out partying (Belgium)","de":"feiern gehen (Belgien)"},
   {"fr":"faire de son nez (Belgique)","ua":"задирати носа (Бельгія)","en":"to be stuck-up (Belgium)","de":"hochnäsig sein (Belgien)"},
   {"fr":"avoir deux bouches (Côte d'Ivoire)","ua":"бути дволиким, брехати (Кот-д'Івуар)","en":"to be two-faced (Ivory Coast)","de":"mit zwei Zungen reden (Elfenbeinküste)"},
   {"fr":"avoir la bouche sucrée (Côte d'Ivoire)","ua":"бути улесливим балакуном (Кот-д'Івуар)","en":"to be a smooth talker (Ivory Coast)","de":"ein Schönredner sein (Elfenbeinküste)"},
@@ -86,11 +86,11 @@ const EDITO_RAW2 = [
   {"fr":"placoter (Québec)","ua":"теревенити, базікати (Квебек)","en":"to chit-chat (Quebec)","de":"plaudern (Quebec)"},
   {"fr":"le pourriel (Québec)","ua":"спам (Квебек)","en":"spam (Quebec)","de":"die Spam-Mail (Quebec)"},
   {"fr":"un petit bout de France","ua":"маленький шматочок Франції","en":"a little piece of France","de":"ein kleines Stück Frankreich"},
-  {"fr":"être un beau parleur","ua":"бути красномовцем, балакуном","en":"to be a smooth talker","de":"ein Schönredner sein"},
+  {"fr":"être un beau parleur","ua":"уміти гарно говорити, заговорювати зуби","en":"to be a smooth talker","de":"ein Schönredner sein"},
   {"fr":"avoir l'art d'accommoder les restes","ua":"вміти майстерно готувати із залишків","en":"to have a knack for using up leftovers","de":"die Kunst beherrschen, Reste zu verwerten"},
   {"fr":"un petit creux","ua":"легкий голод, бажання перекусити","en":"a slight hunger, the munchies","de":"ein kleiner Hunger"},
-  {"fr":"sans se ruiner","ua":"не розорившись, недорого","en":"without breaking the bank","de":"ohne sich zu ruinieren"},
-  {"fr":"valoir la peine","ua":"бути вартим зусиль","en":"to be worth it","de":"sich lohnen"},
+  {"fr":"sans se ruiner","ua":"недорого, без великих витрат","en":"without breaking the bank","de":"ohne sich zu ruinieren"},
+  {"fr":"valoir la peine","ua":"бути того вартим","en":"to be worth it","de":"sich lohnen"},
   {"fr":"les mains vides","ua":"з порожніми руками","en":"empty-handed","de":"mit leeren Händen"}
  ],
  "grammar":[
@@ -170,7 +170,7 @@ const EDITO_RAW2 = [
  ],
  "expressions":[
   {"fr":"être classé(e) monument historique","ua":"бути внесеним до реєстру історичних пам'яток","en":"to be a listed historic monument","de":"unter Denkmalschutz stehen"},
-  {"fr":"J'en ai assez des nuisances.","ua":"Мені набридли всі ці незручності.","en":"I've had enough of the nuisances.","de":"Ich habe die Belästigungen satt."},
+  {"fr":"J'en ai assez des nuisances.","ua":"Мені набридли цей шум і бруд.","en":"I've had enough of the nuisances.","de":"Ich habe die Belästigungen satt."},
   {"fr":"Je n'en peux plus des trajets en voiture.","ua":"Я більше не витримую поїздок на машині.","en":"I can't stand the car journeys any more.","de":"Ich kann die Autofahrten nicht mehr ertragen."},
  ],
  "grammar":[
@@ -248,8 +248,8 @@ const EDITO_RAW2 = [
   {"fr":"sur les hauteurs de","ipa":"syʁ le otœʁ də","ua":"на висотах, на пагорбах над","en":"on the heights of","de":"in den Höhen von","theme":"La localisation"}
  ],
  "expressions":[
-  {"fr":"donner le goût de voyager","ua":"прищепити смак до подорожей","en":"to give a taste for travelling","de":"die Lust am Reisen wecken"},
-  {"fr":"être un(e) accro de voyages (fam.)","ua":"бути залежним від подорожей","en":"to be a travel addict","de":"reisesüchtig sein"},
+  {"fr":"donner le goût de voyager","ua":"прищепити любов до подорожей","en":"to give a taste for travelling","de":"die Lust am Reisen wecken"},
+  {"fr":"être un(e) accro de voyages (fam.)","ua":"жити подорожами, обожнювати мандри (розм.)","en":"to be a travel addict","de":"reisesüchtig sein"},
   {"fr":"tomber amoureux(-euse) d'un lieu","ua":"закохатися в місце","en":"to fall in love with a place","de":"sich in einen Ort verlieben"},
  ],
  "grammar":[

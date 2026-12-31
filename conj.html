@@ -64,7 +64,7 @@
 <script>const B2 = takeDeck('B2');</script>
 <script>
 renderChrome('conj');
-const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units}, ROUND = 20;
+const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units}, ROUND = Today.step ? 10 : 20;
 const BASE = baseCards().filter(c => c.kind === 'v'), ONE = BASE.find(c => c.fr === new URLSearchParams(location.search).get('v'));
 const VERBS_ALL = [...B1.cards, ...B2.cards, ...BASE].filter(c => c.kind === 'v'), TENSES = [...new Set(VERBS_ALL.flatMap(v => Object.keys(v.conj)))];
 const KEY = 'fr.conj', set = {tenses: ['présent', 'passé composé', 'imparfait'], limit: 10}, f = {level: 'key', unit: 'all'};
@@ -122,7 +122,7 @@ function finish(){
     + '<p class="sub">Ці форми чекають у розділі <a href="mistakes.html" style="text-decoration:underline">«Мої помилки»</a>.</p>' : '<p class="sub">Без жодної помилки!</p>');
 }
 accentBar($('accents'), $('input'));
-levelBar($('levels'), $('units'), [...(ONE ? ['one'] : []), 'key', 'A', 'B1', 'B2', 'all'], UNITS, f, draw);
+levelBar($('levels'), $('units'), [...(ONE ? ['one'] : []), 'key', 'A1', 'A2', 'B1', 'B2', 'all'], UNITS, f, draw);
 draw();
 </script>
 </body>

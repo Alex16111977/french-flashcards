@@ -14,12 +14,13 @@ function answerVerb(answer, verbs){
   const a = plain(answer), last = f => plain(bareForm(f).replace(/\(e?\)|\(s\)|\(e\)s/g, '')).split(' ').pop();
   return verbs.find(v => plain(v.fr.replace(/^(se |s')/, '')) === a) || verbs.find(v => Object.values(v.conj).flat().some(f => isForm(f) && [last(f), last(f) + 'e', last(f) + 's'].includes(a))) || null;
 }
-function exerciseSets(data, base, b1){
+function exerciseSets(data, base, b1, b2){
   const words = base.filter(c => c.kind === 'w');
   const out = data.map(e => {
+    const deck = {B1: b1, B2: b2}[e.level];
     const cards = e.level === 'A2' ? VOCAB['Édito A2'].filter(w => w.t === e.themes[0]).map(w => ({...words.find(c => c.fr === w.fr), ua: w.ua}))
-      : b1.filter(c => c.kind === 'w' && c.unit === e.unit && e.themes.includes(c.theme));
-    const verbs = e.level === 'A2' ? base.filter(c => c.kind === 'v') : b1.filter(c => c.kind === 'v' && c.unit === e.unit), find = x => x.fr ? [...cards, ...verbs, ...(e.level === 'B1' ? b1 : base)].find(c => c.fr === x.fr) || null : answerCard(x.answer, cards) || answerVerb(x.answer, verbs);
+      : deck.filter(c => c.kind === 'w' && c.unit === e.unit && e.themes.includes(c.theme));
+    const verbs = e.level === 'A2' ? base.filter(c => c.kind === 'v') : deck.filter(c => c.kind === 'v' && c.unit === e.unit), find = x => x.fr ? [...cards, ...verbs, ...(deck || base)].find(c => c.fr === x.fr) || null : answerCard(x.answer, cards) || answerVerb(x.answer, verbs);
     const bank = e.gaps.map(g => g.answer), names = e.defs.map(d => d.answer), more = e.odd.flatMap(o => o.words);
     return {id: e.level + '-' + e.unit + '-' + e.title, level: e.level, unit: e.unit, title: e.title, cards, items: [
       ...e.gaps.map(g => ({...g, kind: 'g', options: bank, card: find(g)})),

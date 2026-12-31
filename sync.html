@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<title>Français · Мої пристрої</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="shell">
+  <section class="pagehead">
+    <div>
+      <div class="kicker">Прогрес</div>
+      <h1>Мої пристрої <em>synchro</em></h1>
+      <p class="lede">Перенеси вивчене, «Уже знаю», складні слова й помилки на інший пристрій. Там усе об'єднається: з двох відповідей на слово лишиться новіша.</p>
+    </div>
+    <div class="meta"><span>карток у навчанні</span><b id="nCards">0</b></div>
+  </section>
+
+  <div class="panel syncbox">
+    <h2>1. На цьому пристрої: надіслати</h2>
+    <p class="sub" id="mine"></p>
+    <div class="row"><button class="btn" id="send">Надіслати файл</button><button class="btn ghost" id="copy">Скопіювати код</button></div>
+    <p class="sub">Надішли файл собі в Telegram, поштою або через AirDrop.</p>
+  </div>
+
+  <div class="panel syncbox">
+    <h2>2. На іншому пристрої: отримати</h2>
+    <p class="sub">Відкрий там цю саму сторінку й вибери надісланий файл або встав код.</p>
+    <div class="row"><button class="btn" id="pick">Вибрати файл</button><input type="file" id="file" accept=".txt,text/plain" hidden></div>
+    <textarea class="tinput" id="code" rows="3" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="або встав код: FR1.…" aria-label="Код"></textarea>
+    <div id="found" role="status"></div>
+  </div>
+
+  <p class="sub">Щоб на обох пристроях було однаково, після об'єднання надішли прогрес і у зворотний бік. Дані не йдуть на сервер: файл отримує лише той, кому ти його надішлеш.</p>
+</div>
+
+<script src="edito-srs.js"></script>
+<script src="shared.js"></script>
+<script src="sync.js"></script>
+<script>
+renderChrome('sync');
+const $ = id => document.getElementById(id);
+const words = n => `карток у навчанні: ${n.cards}, уже знаю: ${n.out}, складних: ${n.hard}, помилок: ${n.mistakes}`;
+let code = '', before = null, turn = 0;
+
+/* packed in advance: a phone allows sharing and copying only right after a tap */
+async function mine(){
+  const d = readProgress(), n = countProgress(d);
+  $('nCards').textContent = n.cards; $('mine').textContent = 'Тут '+words(n)+'.';
+  code = ''; code = await packProgress(d);
+}
+const fileName = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `francais-progres-${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())}.txt`; };
+$('send').onclick = async () => {
+  if(!code) return toast('Ще мить…');
+  const file = new File([code], fileName(), {type:'text/plain'});
+  if(PHONE.matches && navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file]}); return; }catch(e){ if(e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = file.name; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 10000); toast('Файл збережено в завантаженнях');
+};
+$('copy').onclick = async () => {
+  if(!code) return toast('Ще мить…');
+  try{ await navigator.clipboard.writeText(code); toast('Код скопійовано'); }catch(e){ toast('Не вдалося скопіювати. Надішли файл'); }
+};
+
+$('pick').onclick = () => $('file').click();
+$('file').onchange = async () => { const f = $('file').files[0]; $('file').value = ''; if(f) check(f.size < 2e7 ? await f.text() : ''); };
+$('code').oninput = () => { if($('code').value.trim()) check($('code').value); else { turn++; $('found').innerHTML = ''; } };
+async function check(text){
+  const my = ++turn, x = await unpackProgress(text); if(my !== turn) return;
+  if(!x){ $('found').innerHTML = '<p><b>Це не код прогресу, або він скопійований не повністю.</b></p><p class="sub">Довгий код месенджер може обрізати. Тоді надішли файл.</p>'; return; }
+  $('found').innerHTML = `<p><b>Знайдено прогрес${x.at ? ' від '+new Date(x.at).toLocaleString('uk-UA', {day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'}) : ''}</b></p><p class="sub">У ньому ${words(countProgress(x.data))}.</p><button class="btn" id="join">Об'єднати з цим пристроєм</button>`;
+  $('join').onclick = () => join(x.data);
+}
+function write(d){ Object.keys(localStorage).filter(syncKey).forEach(k => localStorage.removeItem(k)); for(const k in d) localStorage.setItem(k, d[k]); }
+function join(data){
+  before = readProgress();
+  try{ write(joinProgress(before, data)); }
+  catch(e){ write(before); before = null; $('found').innerHTML = '<p><b>Не вдалося зберегти: у браузері бракує місця.</b> Твій прогрес не змінено.</p>'; return; }
+  $('code').value = ''; mine();
+  $('found').innerHTML = `<p><b>✓ Готово.</b> Тепер тут ${words(countProgress(readProgress()))}.</p><button class="btn ghost" id="back">Скасувати</button>`;
+  $('back').onclick = () => { write(before); before = null; mine(); $('found').innerHTML = '<p>Повернуто, як було.</p>'; };
+}
+mine();
+</script>
+</body>
+</html>

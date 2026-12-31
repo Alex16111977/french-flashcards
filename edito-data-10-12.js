@@ -148,7 +148,7 @@ const EDITO_RAW4 = [
  ],
  "expressions":[
   {"fr":"(jouer) à guichets fermés","ua":"грати з аншлагом (усі квитки продані)","en":"to play to a sold-out house","de":"vor ausverkauftem Haus spielen"},
-  {"fr":"enflammer les théâtres","ua":"запалювати театри (захоплювати публіку)","en":"to set the theatres on fire","de":"die Theater zum Beben bringen"},
+  {"fr":"enflammer les théâtres","ua":"заводити публіку в театрах","en":"to set the theatres on fire","de":"die Theater zum Beben bringen"},
   {"fr":"Au fur et à mesure","ua":"поступово, крок за кроком","en":"gradually, as things go along","de":"nach und nach"}
  ],
  "grammar":[

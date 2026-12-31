@@ -14,10 +14,11 @@
     <div>
       <div class="kicker">Тренування · тексти</div>
       <h1>Читання <em>lecture</em></h1>
-      <p class="lede">Короткі історії, по одній на кожен юніт. Натисни на будь-яке слово, щоб побачити переклад. Слова з карток юніту підкреслено.</p>
+      <p class="lede">Короткі історії від A1 до B2, по одній на кожен юніт. Натисни на будь-яке слово, щоб побачити переклад. Слова з карток юніту підкреслено.</p>
     </div>
     <div class="meta"><span>прочитано</span><b id="nRead">0</b></div>
   </section>
+    <div class="units wrap" id="levels" style="margin-top:16px"></div>
     <div class="modgrid" id="shelf"></div>
   </div>
   <article id="book" style="display:none">
@@ -57,20 +58,23 @@
 <script src="edito-b2-expr.js"></script>
 <script src="edito-b2-verbs.js"></script>
 <script>const B2 = takeDeck('B2');</script>
+<script src="basic.js"></script>
 <script src="readings-dict.js"></script>
 <script src="readings.js"></script>
 <script src="readings-ua.js"></script>
 <script src="reading-core.js"></script>
 <script>
 renderChrome('reading');
-const $ = id => document.getElementById(id), UNITS = {B1: B1.units, B2: B2.units}, GLOSS = makeGlosser([...B1.cards, ...B2.cards, ...baseCards()]);
+const $ = id => document.getElementById(id), UNITS = {...BASIC_UNITS, B1: B1.units, B2: B2.units}, GLOSS = makeGlosser([...B1.cards, ...B2.cards, ...baseCards()]);
 const KEY = 'fr.read', readSet = () => { try{ return new Set(JSON.parse(localStorage.getItem(KEY) || '[]')); }catch(e){ return new Set(); } };
 const idOf = r => r.level + '-' + r.unit;
+const LEVELS = ['A1', 'A2', 'B1', 'B2'], LEVEL_KEY = 'fr.read.level'; let level = localStorage.getItem(LEVEL_KEY); if(!LEVELS.includes(level)) level = 'all';
 let sentences = [], playing = false, sayText = '';
 
 function shelf(){
   const read = readSet(); $('nRead').textContent = read.size + '/' + READINGS.length;
-  $('shelf').innerHTML = READINGS.map((r, i) => `<a class="modtile" href="#${idOf(r)}" style="min-height:130px"><div class="top"><span class="eyebrow">${r.level} · U${r.unit}</span>${read.has(idOf(r)) ? '<span class="eyebrow">✓ прочитано</span>' : ''}</div>
+  chipRow($('levels'), [['all', 'Усі'], ...LEVELS.map(l => [l, l])], v => v === level, v => { level = v; localStorage.setItem(LEVEL_KEY, v); shelf(); });
+  $('shelf').innerHTML = READINGS.filter(r => level === 'all' || r.level === level).map(r => `<a class="modtile" href="#${idOf(r)}" style="min-height:130px"><div class="top"><span class="eyebrow">${r.level} · U${r.unit}</span>${read.has(idOf(r)) ? '<span class="eyebrow">✓ прочитано</span>' : ''}</div>
     <div><h3>${html(r.title)}</h3><p>${html(r.ua)}</p></div><div class="foot"><span class="cnt">${html(UNITS[r.level][r.unit])}</span><span class="arrow">→</span></div></a>`).join('');
 }
 function open(r){
