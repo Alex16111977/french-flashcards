@@ -6,23 +6,23 @@ const {spawn, execFile} = require('child_process'), run = require('util').promis
 const {LEVELS, loadDeck, sayFr, sayUa} = require('./speech-text.js');
 const ROOT = path.join(__dirname, '..'), OUT = path.join(ROOT, 'audio'), V = process.env.VOICES_DIR;
 if(!V || !fs.existsSync(V)){ console.error('Set VOICES_DIR, see tools/README.md'); process.exit(1); }
-const RATE = 24000, KBPS = 64, PARTS = 3;
-const LANGS = {fr: {py: 'venv', script: 'voice_fr.py'}, ua: {py: 'venv2', script: 'voice_ua.py'}};
+const RATE = 24000, KBPS = 64;
+const LANGS = {fr: {py: 'venv', script: 'voice_fr.py', raw: 'fr', parts: 3}, ua: {py: 'venv2', script: 'voice_ua.py', raw: 'ua-holos34', parts: 1}};   // a new voice needs a new raw folder and a new 'v3' below
 const hash = (s, n) => crypto.createHash('sha1').update(s).digest('hex').slice(0, n);
 /* the raw recordings stay in VOICES_DIR/raw, so only new or changed texts are recorded */
-const raw = (lang, id) => path.join(V, 'raw', lang, id + '.wav');
+const raw = (lang, id) => path.join(V, 'raw', LANGS[lang].raw, id + '.wav');
 /* CBR, no reservoir, no headers: clips can be joined byte by byte */
 const MP3 = ['-ac', '1', '-ar', RATE, '-c:a', 'libmp3lame', '-b:a', KBPS + 'k', '-reservoir', '0', '-write_xing', '0', '-id3v2_version', '0', '-map_metadata', '-1', '-f', 'mp3'].map(String);
 const ff = args => run('ffmpeg', ['-loglevel', 'error', '-y', ...args], {encoding: 'buffer', maxBuffer: 1e8});
 
 async function record(lang, jobs){
-  fs.mkdirSync(path.join(V, 'raw', lang), {recursive: true});
+  const {py, script, raw: dir, parts: most} = LANGS[lang];
+  fs.mkdirSync(path.join(V, 'raw', dir), {recursive: true});
   const todo = Object.fromEntries(Object.entries(jobs).filter(([id]) => !fs.existsSync(raw(lang, id))));
   const n = Object.keys(todo).length; console.log(lang, n, 'to record'); if(!n) return;
   const list = path.join(V, lang + '-todo.json'); fs.writeFileSync(list, JSON.stringify(todo));
-  const {py, script} = LANGS[lang];
-  await Promise.all(Array.from({length: Math.min(PARTS, n)}, (_, p, parts = Math.min(PARTS, n)) => new Promise((ok, bad) =>
-    spawn(path.join(V, py, 'bin/python'), ['-W', 'ignore', path.join(__dirname, script), list, path.join(V, 'raw', lang), p, parts],
+  await Promise.all(Array.from({length: Math.min(most, n)}, (_, p, parts = Math.min(most, n)) => new Promise((ok, bad) =>
+    spawn(path.join(V, py, 'bin/python'), ['-W', 'ignore', path.join(__dirname, script), list, path.join(V, 'raw', dir), p, parts],
       {stdio: ['ignore', 'ignore', 'inherit'], env: {...process.env, HF_HUB_OFFLINE: '1'}}).on('exit', c => c ? bad(new Error(lang + ' voice failed')) : ok()))));
 }
 
@@ -50,7 +50,7 @@ const encode = pcm => new Promise((ok, bad) => { const c = execFile('ffmpeg', ['
     for(const kind of ['w', 'x', 'v']) for(const c of deck[kind]){
       const t = {fr: sayFr(c.fr), ua: sayUa(c.ua)}, r = {fr: hash(t.fr, 12), ua: hash(t.ua, 12)};
       jobs.fr[r.fr] = t.fr; jobs.ua[r.ua] = t.ua;
-      const id = hash('v2' + r.fr + r.ua, 10); clips.set(id, r);
+      const id = hash('v3' + r.fr + r.ua, 10); clips.set(id, r);
       rows.push([level, kind, c.unit ?? null, c.fr, c.ua, id, c.theme || '']);
     }
   }
